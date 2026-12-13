@@ -23,8 +23,6 @@ const convertOrder=async(req,res)=>{
  if(order.status!=='diproses')return response(res,409,'Hanya pesanan berstatus diproses yang dapat dikonversi.');
  const items=await dbAll('SELECT * FROM customer_order_items WHERE order_id=?',[order.id]);
  if(!items.length)return response(res,400,'Pesanan tidak memiliki item.');
- const paymentMethod=String(req.body?.payment_method||'').toLowerCase();
- if(!['tunai','transfer','qris'].includes(paymentMethod))return response(res,400,'Metode pembayaran harus tunai, transfer, atau qris.');
  const transactionId='TRX-'+Date.now()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
  try{
   await new Promise((resolve,reject)=>db.run('BEGIN IMMEDIATE',e=>e?reject(e):resolve()));
@@ -37,7 +35,7 @@ const convertOrder=async(req,res)=>{
    await new Promise((resolve,reject)=>db.run("UPDATE customer_orders SET status='selesai',transaction_id=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND transaction_id IS NULL",[transactionId,order.id],function(e){if(e)return reject(e);if(!this.changes)return reject(new Error('Pesanan telah diproses sebelumnya.'));resolve();}));
    await new Promise((resolve,reject)=>db.run('COMMIT',e=>e?reject(e):resolve()));
   }catch(e){await new Promise(resolve=>db.run('ROLLBACK',()=>resolve()));throw e;}
-  return response(res,201,'Pesanan berhasil dikonversi menjadi transaksi.',{transaction_id:transactionId});
+  return response(res,201,'Pesanan berhasil dikonversi menjadi transaksi.',{transaction_id:transactionId,payment_method:null,status:'diproses',order_type:'online'});
  }catch(e){console.error(e);return response(res,409,e.message||'Gagal mengonversi pesanan.');}
 };
 const cancelOrder=async(req,res)=>{try{const result=await dbRun("UPDATE customer_orders SET status='dibatalkan',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='diproses' AND transaction_id IS NULL",[req.params.id,req.user.id]);return result.changes?response(res,200,'Pesanan dibatalkan.'):response(res,409,'Pesanan tidak ditemukan atau sudah diproses.');}catch(e){console.error(e);return response(res,500,'Gagal membatalkan pesanan.');}};
