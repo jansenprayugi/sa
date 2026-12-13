@@ -408,7 +408,7 @@ function AdminLayout() {
         )}
 
         {activeTab === 'Transaksi' && (
-          <TransactionList />
+          <><OrderManagement /><TransactionList /></>
         )}
       </div>
 
