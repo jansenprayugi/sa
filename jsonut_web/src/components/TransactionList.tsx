@@ -62,6 +62,15 @@ export default function TransactionList() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState('');
 
+  const updateStatus = async (transaction: Transaction, status: string) => {
+    try {
+      await axiosClient.put('/api/transactions/' + encodeURIComponent(transaction.id), { status });
+      setTransactions(current => current.map(item => item.id === transaction.id ? { ...item, status } : item));
+    } catch (error) {
+      setErrorMsg(getErrorMessage(error, 'Gagal memperbarui status transaksi.'));
+    }
+  };
+
   // Mengambil data transaksi
   const getTransactions = useCallback(async () => {
     setIsLoading(true);
@@ -326,6 +335,7 @@ export default function TransactionList() {
               <th>Total</th>
               <th>Pembayaran</th>
               <th>Jenis Pesanan</th>
+              <th>Status</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -352,6 +362,8 @@ export default function TransactionList() {
                       : transaction.order_type}
                   </td>
 
+                  <td><select aria-label={'Status transaksi ' + transaction.id} value={transaction.status} onChange={e => updateStatus(transaction, e.target.value)}><option value="diproses">Diproses</option><option value="selesai">Selesai</option><option value="dibatalkan">Dibatalkan</option></select></td>
+
                   <td>
                     <button
                       type="button"
@@ -369,7 +381,7 @@ export default function TransactionList() {
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="transaction-empty">
+                <td colSpan={7} className="transaction-empty">
                   <div className="transaction-empty-state">
                     <strong>
                       {transactions.length === 0
