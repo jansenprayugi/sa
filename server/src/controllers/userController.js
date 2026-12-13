@@ -1,5 +1,5 @@
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
+const jwt = require('../utils/jwt');
 const userModel = require('../models/userModel');
 
 const success = (res, code, message, data = null) => res.status(code).json({ success: true, message, data });
