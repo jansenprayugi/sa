@@ -2256,3 +2256,221 @@ button:disabled {
     width: 100%;
   }
 }
+
+/* =========================================
+   ONLINE ORDERS & OFFLINE TRANSACTION PANELS
+========================================= */
+
+.order-management-panel,
+.offline-transaction-panel {
+  width: 100%;
+  min-width: 0;
+  margin: 24px 0;
+  padding: 22px;
+  border: 3px solid var(--border);
+  border-radius: 18px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.order-management-panel {
+  background: #fff7fc;
+}
+
+.offline-transaction-panel {
+  background: #f0fdf4;
+}
+
+.offline-transaction-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.offline-transaction-heading > div {
+  min-width: 0;
+}
+
+.offline-transaction-heading h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.offline-transaction-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.offline-transaction-heading > button,
+.order-management-panel button,
+.offline-transaction-form > button {
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 3px 3px 0 var(--border);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.offline-transaction-heading > button:hover,
+.order-management-panel button:not(:disabled):hover,
+.offline-transaction-form > button:not(:disabled):hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--border);
+}
+
+.order-management-panel button:disabled,
+.offline-transaction-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.order-management-panel > label,
+.offline-transaction-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 14px 0;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.order-management-panel select,
+.offline-transaction-form select,
+.offline-transaction-form input {
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.order-management-panel select:focus,
+.offline-transaction-form select:focus,
+.offline-transaction-form input:focus {
+  outline: none;
+  border-color: var(--pink-dark);
+  background: var(--yellow-light);
+}
+
+.order-management-panel > div[style*="overflow"] {
+  width: 100%;
+  padding: 0 4px 5px 0;
+}
+
+.order-management-panel .transaction-table {
+  min-width: 760px;
+}
+
+.order-management-panel .transaction-table td {
+  vertical-align: middle;
+}
+
+.order-management-panel .transaction-table td:last-child button {
+  white-space: nowrap;
+  background: var(--mint-light);
+}
+
+.order-management-panel > p[role="alert"],
+.offline-transaction-form p[role="alert"] {
+  padding: 11px 13px;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.offline-transaction-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  background: var(--cream);
+}
+
+.offline-transaction-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 100px auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.offline-transaction-line button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  background: #fecaca;
+  color: #991b1b;
+  font-size: 12px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 var(--border);
+}
+
+.offline-transaction-form > p {
+  margin: 0;
+  padding: 13px 15px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--yellow-light);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.offline-transaction-form > button:last-child {
+  align-self: flex-start;
+  background: var(--pink);
+  color: var(--white);
+}
+
+@media (max-width: 760px) {
+  .order-management-panel,
+  .offline-transaction-panel {
+    padding: 15px;
+    margin: 18px 0;
+  }
+
+  .offline-transaction-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .offline-transaction-heading > button {
+    width: 100%;
+  }
+
+  .offline-transaction-line {
+    grid-template-columns: minmax(0, 1fr) 82px;
+  }
+
+  .offline-transaction-line button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .offline-transaction-form > button:last-child {
+    width: 100%;
+    align-self: stretch;
+  }
+}
+
