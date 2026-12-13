@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axiosClient from '../api/axiosClient';
 import type { Transaction } from '../types/data_type';
-import OfflineTransactionForm from './OfflineTransactionForm';
 
 const ITEMS_PER_PAGE = 5;
 
@@ -276,7 +275,6 @@ export default function TransactionList() {
 
   return (
     <div className="transaction-page">
-      <OfflineTransactionForm onCreated={getTransactions} />
       <div className="transaction-toolbar">
         <input
           type="text"
@@ -354,7 +352,7 @@ export default function TransactionList() {
                     {formatRupiah(transaction.total_amount)}
                   </td>
 
-                  <td>{transaction.payment_method || '-'}</td>
+                  <td>{transaction.payment_method || 'Belum ditentukan'}</td>
 
                   <td>
                     {transaction.order_type === 'offline'
