@@ -1,123 +1,54 @@
-
 const sqlite3 = require('sqlite3').verbose();
 const fs = require('fs');
 const path = require('path');
 
 const dbPath = path.resolve(__dirname, '../../database.sqlite');
-
-const initSQL = fs.readFileSync(
-  path.join(__dirname, '../sql_scripts/init.sql'),
-  'utf8'
-);
+const initSQL = fs.readFileSync(path.join(__dirname, '../sql_scripts/init.sql'), 'utf8');
 
 const db = new sqlite3.Database(dbPath, (err) => {
   if (err) {
     console.error('Gagal konek SQLite:', err.message);
     process.exit(1);
-    return;
   }
-
   console.log('Terhubung ke SQLite:', dbPath);
-
-  db.run('PRAGMA foreign_keys = ON', (pragmaError) => {
-    if (pragmaError) {
-      console.error(
-        'Gagal mengaktifkan foreign key:',
-        pragmaError.message
-      );
-      process.exit(1);
-      return;
-    }
-  });
+  db.run('PRAGMA foreign_keys = ON');
 });
 
-/* ==========================================
- * Helper Promise untuk SQLite
- * ========================================== */
+const dbAll = (sql, params = []) => new Promise((resolve, reject) =>
+  db.all(sql, params, (err, rows) => err ? reject(err) : resolve(rows))
+);
+const dbGet = (sql, params = []) => new Promise((resolve, reject) =>
+  db.get(sql, params, (err, row) => err ? reject(err) : resolve(row || null))
+);
+const dbRun = (sql, params = []) => new Promise((resolve, reject) =>
+  db.run(sql, params, function (err) {
+    if (err) reject(err);
+    else resolve({ lastID: this.lastID, changes: this.changes });
+  })
+);
 
-const dbAll = (query, params = []) => {
-  return new Promise((resolve, reject) => {
-    db.all(query, params, (err, rows) => {
-      if (err) reject(err);
-      else resolve(rows);
-    });
-  });
+const initializeDatabase = async () => {
+  await dbRun('PRAGMA foreign_keys = ON');
+  await new Promise((resolve, reject) => db.exec(initSQL, err => err ? reject(err) : resolve()));
+
+  const productColumns = await dbAll('PRAGMA table_info(products)');
+  if (!productColumns.some(c => c.name === 'image')) {
+    await dbRun('ALTER TABLE products ADD COLUMN image TEXT DEFAULT NULL');
+  }
+
+  const userColumns = await dbAll('PRAGMA table_info(users)');
+  if (!userColumns.some(c => c.name === 'token_version')) {
+    await dbRun('ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0');
+  }
+
+  const transactionColumns = await dbAll('PRAGMA table_info(transactions)');
+  if (!transactionColumns.some(c => c.name === 'order_type')) {
+    await dbRun("ALTER TABLE transactions ADD COLUMN order_type TEXT DEFAULT 'offline'");
+  }
+  if (!transactionColumns.some(c => c.name === 'payment_method')) {
+    await dbRun('ALTER TABLE transactions ADD COLUMN payment_method TEXT');
+  }
+  console.log('Database berhasil diinisialisasi');
 };
 
-const dbGet = (query, params = []) => {
-  return new Promise((resolve, reject) => {
-    db.get(query, params, (err, row) => {
-      if (err) reject(err);
-      else resolve(row);
-    });
-  });
-};
-
-const dbRun = (query, params = []) => {
-  return new Promise((resolve, reject) => {
-    db.run(query, params, function (err) {
-      if (err) reject(err);
-      else {
-        resolve({
-          lastID: this.lastID,
-          changes: this.changes,
-        });
-      }
-    });
-  });
-};
-
-/* ==========================================
- * Inisialisasi database dan migrasi kolom
- * ========================================== */
-
-const initializeDatabase = () =>
-  new Promise((resolve, reject) => {
-    db.get('PRAGMA foreign_keys', (pragmaError, row) => {
-      if (pragmaError) {
-        return reject(pragmaError);
-      }
-
-      if (row.foreign_keys !== 1) {
-        return reject(
-          new Error('Foreign key SQLite belum aktif')
-        );
-      }
-
-      db.exec(initSQL, async (err) => {
-        if (err) {
-          return reject(err);
-        }
-
-        try {
-          const columns = await dbAll(
-            'PRAGMA table_info(products)'
-          );
-
-          const imageColumnExists = columns.some(
-            (column) => column.name === 'image'
-          );
-
-          if (!imageColumnExists) {
-            await dbRun(
-              'ALTER TABLE products ADD COLUMN image TEXT DEFAULT NULL'
-            );
-
-            console.log('Kolom image berhasil ditambahkan');
-          }
-
-          resolve();
-        } catch (migrationError) {
-          reject(migrationError);
-        }
-      });
-    });
-  });
-
-module.exports = {
-  db,
-  initializeDatabase,
-  dbAll,
-  dbGet,
-  dbRun,
-};
+module.exports = { db, initializeDatabase, dbAll, dbGet, dbRun };
