@@ -1,16 +1,238 @@
-import { useCallback,useEffect,useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import axiosClient from '../api/axiosClient';
-type OrderItem={product_name:string;quantity:number;price_at_time:number;subtotal:number};
-type Order={id:string;full_name:string;email:string;total_amount:number;status:string;transaction_id:string|null;created_at:string;items:OrderItem[]};
-export default function OrderManagement(){
- const [orders,setOrders]=useState<Order[]>([]),[loading,setLoading]=useState(true),[busy,setBusy]=useState(''),[error,setError]=useState(''),[payment,setPayment]=useState('qris');
- const load=useCallback(async()=>{setLoading(true);setError('');try{const r=await axiosClient.get('/api/orders');setOrders(r.data.data||[]);}catch(e:any){setError(e.response?.data?.message||'Gagal mengambil daftar pesanan.');}finally{setLoading(false);}},[]);
- useEffect(()=>{load();},[load]);
- const convert=async(id:string)=>{setBusy(id);setError('');try{await axiosClient.post('/api/orders/'+encodeURIComponent(id)+'/convert',{payment_method:payment});await load();}catch(e:any){setError(e.response?.data?.message||'Pesanan gagal diproses.');}finally{setBusy('');}};
- const money=(n:number)=>'Rp '+Number(n).toLocaleString('id-ID');
- return <section className="order-management-panel">
-  <div className="offline-transaction-heading"><div><h3>Pesanan Online</h3><p>Pesanan pelanggan yang masuk dari aplikasi mobile.</p></div><button type="button" onClick={load} disabled={loading}>Muat Ulang</button></div>
-  {error&&<p role="alert">{error}</p>}<label>Metode pembayaran <select value={payment} onChange={e=>setPayment(e.target.value)}><option value="tunai">Tunai</option><option value="transfer">Transfer</option><option value="qris">QRIS</option></select></label>
-  {loading?<p>Memuat pesanan...</p>:orders.length===0?<p>Belum ada pesanan pelanggan.</p>:<div style={{overflowX:'auto'}}><table className="transaction-table"><thead><tr><th>ID Pesanan</th><th>Pelanggan</th><th>Produk</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>{orders.map(o=><tr key={o.id}><td>{o.id}</td><td>{o.full_name}<br/>{o.email}</td><td>{o.items.map((i,n)=><div key={n}>{i.product_name} × {i.quantity}</div>)}</td><td>{money(o.total_amount)}</td><td>{o.status}</td><td>{o.status==='diproses'&&!o.transaction_id?<button type="button" disabled={busy===o.id} onClick={()=>convert(o.id)}>{busy===o.id?'Memproses...':'Proses jadi transaksi'}</button>:o.transaction_id?'Transaksi '+o.transaction_id:'-'}</td></tr>)}</tbody></table></div>}
- </section>;
+
+type OrderItem = {
+  product_name: string;
+  quantity: number;
+  price_at_time: number;
+  subtotal: number;
+};
+
+type Order = {
+  id: string;
+  full_name: string;
+  email: string;
+  total_amount: number;
+  status: string;
+  transaction_id: string | null;
+  created_at: string;
+  items: OrderItem[];
+};
+
+const formatRupiah = (value: number) =>
+  new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(Number(value) || 0);
+
+const formatDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? '-'
+    : date.toLocaleString('id-ID', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+};
+
+export default function OrderManagement() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+
+  const loadOrders = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await axiosClient.get('/api/orders');
+      setOrders(Array.isArray(response.data?.data) ? response.data.data : []);
+    } catch (requestError: any) {
+      setError(
+        requestError.response?.data?.message ||
+          'Gagal mengambil daftar pesanan online.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadOrders();
+  }, [loadOrders]);
+
+  const processOrder = async (order: Order) => {
+    if (busyId) return;
+    setBusyId(order.id);
+    setError('');
+    setNotice('');
+    try {
+      const response = await axiosClient.post(
+        '/api/orders/' + encodeURIComponent(order.id) + '/convert'
+      );
+      setNotice(
+        response.data?.message ||
+          'Pesanan berhasil diproses menjadi transaksi.'
+      );
+      setSelectedOrder(null);
+      await loadOrders();
+    } catch (requestError: any) {
+      setError(
+        requestError.response?.data?.message ||
+          'Pesanan gagal diproses menjadi transaksi.'
+      );
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  const incomingOrders = orders.filter(
+    (order) => !order.transaction_id && order.status !== 'dibatalkan'
+  );
+
+  return (
+    <section className="order-management-panel">
+      <div className="order-panel-heading">
+        <div>
+          <span className="order-panel-eyebrow">PESANAN DARI APLIKASI MOBILE</span>
+          <h3>Pesanan Online Masuk</h3>
+          <p>Periksa pesanan pelanggan, lalu proses agar tercatat sebagai transaksi.</p>
+        </div>
+        <div className="order-panel-heading-actions">
+          <span className="order-count">{incomingOrders.length} pesanan</span>
+          <button
+            type="button"
+            className="order-refresh-button"
+            onClick={loadOrders}
+            disabled={loading}
+          >
+            {loading ? 'Memuat...' : 'Muat Ulang'}
+          </button>
+        </div>
+      </div>
+
+      {error && <div className="order-feedback order-feedback-error" role="alert">{error}</div>}
+      {notice && <div className="order-feedback order-feedback-success" role="status">{notice}</div>}
+
+      {loading ? (
+        <div className="order-empty-state">Memuat pesanan online...</div>
+      ) : incomingOrders.length === 0 ? (
+        <div className="order-empty-state">
+          <strong>Belum ada pesanan masuk</strong>
+          <span>Pesanan yang dibuat pelanggan melalui aplikasi Mobile akan muncul di sini.</span>
+        </div>
+      ) : (
+        <div className="order-table-wrapper">
+          <table className="transaction-table order-table">
+            <thead>
+              <tr>
+                <th>ID Pesanan</th>
+                <th>Pelanggan</th>
+                <th>Ringkasan Produk</th>
+                <th>Total</th>
+                <th>Tanggal</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {incomingOrders.map((order) => (
+                <tr key={order.id}>
+                  <td className="transaction-id">{order.id}</td>
+                  <td>
+                    <strong>{order.full_name}</strong>
+                    <span className="order-customer-email">{order.email}</span>
+                  </td>
+                  <td>
+                    <div className="order-product-summary">
+                      {order.items.slice(0, 2).map((item, index) => (
+                        <span key={index}>{item.product_name} × {item.quantity}</span>
+                      ))}
+                      {order.items.length > 2 && (
+                        <small>+{order.items.length - 2} produk lainnya</small>
+                      )}
+                    </div>
+                  </td>
+                  <td className="transaction-amount">{formatRupiah(order.total_amount)}</td>
+                  <td>{formatDate(order.created_at)}</td>
+                  <td><span className="order-status-pill">{order.status}</span></td>
+                  <td>
+                    <div className="order-row-actions">
+                      <button
+                        type="button"
+                        className="order-detail-button"
+                        onClick={() => setSelectedOrder(order)}
+                      >
+                        Detail
+                      </button>
+                      <button
+                        type="button"
+                        className="order-process-button"
+                        disabled={busyId === order.id}
+                        onClick={() => void processOrder(order)}
+                      >
+                        {busyId === order.id ? 'Memproses...' : 'Proses Pesanan'}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {selectedOrder && (
+        <div className="order-detail-overlay" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSelectedOrder(null);
+        }}>
+          <section className="order-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
+            <header className="order-detail-header">
+              <div>
+                <span className="order-panel-eyebrow">RINCIAN PESANAN</span>
+                <h3 id="order-detail-title">{selectedOrder.id}</h3>
+              </div>
+              <button type="button" className="order-detail-close" onClick={() => setSelectedOrder(null)} aria-label="Tutup">×</button>
+            </header>
+            <div className="order-detail-customer">
+              <div><span>Pelanggan</span><strong>{selectedOrder.full_name}</strong></div>
+              <div><span>Email</span><strong>{selectedOrder.email}</strong></div>
+              <div><span>Tanggal pesanan</span><strong>{formatDate(selectedOrder.created_at)}</strong></div>
+              <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
+            </div>
+            <div className="order-detail-items">
+              <h4>Produk yang dipesan</h4>
+              {selectedOrder.items.map((item, index) => (
+                <div className="order-detail-item" key={index}>
+                  <div><strong>{item.product_name}</strong><span>{item.quantity} × {formatRupiah(item.price_at_time)}</span></div>
+                  <strong>{formatRupiah(item.subtotal)}</strong>
+                </div>
+              ))}
+            </div>
+            <div className="order-detail-total">
+              <span>Total pesanan</span>
+              <strong>{formatRupiah(selectedOrder.total_amount)}</strong>
+            </div>
+            <footer className="order-detail-footer">
+              <button type="button" className="order-detail-cancel" onClick={() => setSelectedOrder(null)}>Tutup</button>
+              <button
+                type="button"
+                className="order-process-button"
+                disabled={busyId === selectedOrder.id}
+                onClick={() => void processOrder(selectedOrder)}
+              >
+                {busyId === selectedOrder.id ? 'Memproses...' : 'Proses menjadi Transaksi'}
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
+    </section>
+  );
 }
