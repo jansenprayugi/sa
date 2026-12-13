@@ -61,16 +61,6 @@ export default function TransactionList() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState('');
 
-  const updateStatus = async (transaction: Transaction, status: string) => {
-    try {
-      await axiosClient.put('/api/transactions/' + encodeURIComponent(transaction.id), { status });
-      setTransactions(current => current.map(item => item.id === transaction.id ? { ...item, status } : item));
-    } catch (error) {
-      setErrorMsg(getErrorMessage(error, 'Gagal memperbarui status transaksi.'));
-    }
-  };
-
-  // Mengambil data transaksi
   const getTransactions = useCallback(async () => {
     setIsLoading(true);
     setErrorMsg('');
@@ -111,7 +101,6 @@ export default function TransactionList() {
     getTransactions();
   }, [getTransactions]);
 
-  // Mengambil detail transaksi
   const getTransactionDetails = async (transaction: Transaction) => {
     setSelectedTransaction(transaction);
     setTransactionDetails([]);
@@ -153,7 +142,6 @@ export default function TransactionList() {
     }
   };
 
-  // Menutup modal detail
   const closeDetail = () => {
     setSelectedTransaction(null);
     setTransactionDetails([]);
@@ -161,7 +149,6 @@ export default function TransactionList() {
     setIsLoadingDetail(false);
   };
 
-  // Pencarian dan filter tanggal
   const filteredTransactions = useMemo(() => {
     return transactions.filter((transaction) => {
       const keyword = search.trim().toLowerCase();
@@ -197,12 +184,10 @@ export default function TransactionList() {
     currentPage * ITEMS_PER_PAGE
   );
 
-  // Kembali ke halaman pertama ketika filter berubah
   useEffect(() => {
     setCurrentPage(1);
   }, [search, startDate, endDate]);
 
-  // Menyesuaikan halaman jika jumlah data berubah
   useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
@@ -241,7 +226,6 @@ export default function TransactionList() {
     });
   };
 
-  // Tampilan loading
   if (isLoading) {
     return (
       <div className="transaction-message transaction-loading" role="status">
@@ -251,7 +235,6 @@ export default function TransactionList() {
     );
   }
 
-  // Tampilan error
   if (errorMsg) {
     return (
       <div
@@ -333,7 +316,6 @@ export default function TransactionList() {
               <th>Total</th>
               <th>Pembayaran</th>
               <th>Jenis Pesanan</th>
-              <th>Status</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -342,9 +324,7 @@ export default function TransactionList() {
             {paginatedTransactions.length > 0 ? (
               paginatedTransactions.map((transaction) => (
                 <tr key={transaction.id}>
-                  <td className="transaction-id">
-                    {transaction.id}
-                  </td>
+                  <td className="transaction-id">{transaction.id}</td>
 
                   <td>{formatDate(transaction.created_at)}</td>
 
@@ -359,8 +339,6 @@ export default function TransactionList() {
                       ? 'Offline'
                       : transaction.order_type}
                   </td>
-
-                  <td><select aria-label={'Status transaksi ' + transaction.id} value={transaction.status} onChange={e => updateStatus(transaction, e.target.value)}><option value="diproses">Diproses</option><option value="selesai">Selesai</option><option value="dibatalkan">Dibatalkan</option></select></td>
 
                   <td>
                     <button
@@ -379,7 +357,7 @@ export default function TransactionList() {
               ))
             ) : (
               <tr>
-                <td colSpan={7} className="transaction-empty">
+                <td colSpan={6} className="transaction-empty">
                   <div className="transaction-empty-state">
                     <strong>
                       {transactions.length === 0
@@ -443,9 +421,7 @@ export default function TransactionList() {
                   INFORMASI PESANAN
                 </span>
 
-                <h3 id="transaction-modal-title">
-                  Detail Transaksi
-                </h3>
+                <h3 id="transaction-modal-title">Detail Transaksi</h3>
 
                 <p>{selectedTransaction.id}</p>
               </div>
