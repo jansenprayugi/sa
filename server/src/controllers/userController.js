@@ -8,7 +8,7 @@ const isValidEmail = email => typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^
 const issueToken = user => {
   if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET belum dikonfigurasi.');
   return jwt.sign({ sub: String(user.id), role: user.role, ver: Number(user.token_version || 0) },
-    process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: process.env.JWT_EXPIRES_IN || '8h' });
+    process.env.JWT_SECRET, process.env.JWT_EXPIRES_IN || '8h');
 };
 
 const getAllUsers = async (req,res) => { try { return success(res,200,'Berhasil mengambil semua pengguna',await userModel.findAllUsers()); } catch(e){ console.error(e); return fail(res,500,'Server Error'); } };
