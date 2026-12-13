@@ -1,334 +1,56 @@
-
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
 
-/* =========================================================
- * HELPER: Standard response
- * ========================================================= */
-
-const success = (res, code, message, data = null) =>
-  res.status(code).json({
-    success: true,
-    message,
-    data,
-  });
-
-const fail = (res, code, message, error = null) =>
-  res.status(code).json({
-    success: false,
-    message,
-    error,
-  });
-
-/* =========================================================
- * HELPER: Validasi email
- * ========================================================= */
-
-const isValidEmail = (email) => {
-  return (
-    typeof email === 'string' &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-  );
+const success = (res, code, message, data = null) => res.status(code).json({ success: true, message, data });
+const fail = (res, code, message, error = null) => res.status(code).json({ success: false, message, error });
+const isValidEmail = email => typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+const issueToken = user => {
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET belum dikonfigurasi.');
+  return jwt.sign({ sub: String(user.id), role: user.role, ver: Number(user.token_version || 0) },
+    process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: process.env.JWT_EXPIRES_IN || '8h' });
 };
 
-/* =========================================================
- * GET /api/users — semua pengguna
- * ========================================================= */
-
-const getAllUsers = async (req, res) => {
-  try {
-    const users = await userModel.findAllUsers();
-
-    return success(
-      res,
-      200,
-      'Berhasil mengambil semua pengguna',
-      users
-    );
-  } catch (error) {
-    console.error('[getAllUsers]', error);
-    return fail(res, 500, 'Server Error');
-  }
+const getAllUsers = async (req,res) => { try { return success(res,200,'Berhasil mengambil semua pengguna',await userModel.findAllUsers()); } catch(e){ console.error(e); return fail(res,500,'Server Error'); } };
+const getUserById = async (req,res) => { try { const u=await userModel.findUserById(req.params.id); return u?success(res,200,'Berhasil mengambil pengguna',u):fail(res,404,'Pengguna tidak ditemukan'); } catch(e){ console.error(e); return fail(res,500,'Server Error'); } };
+const createUser = async (req,res) => {
+ try {
+  const {full_name,email,password}=req.body||{};
+  if(typeof full_name!=='string'||!full_name.trim()||!isValidEmail(email)||typeof password!=='string'||password.length<8) return fail(res,400,'Nama, email valid, dan password minimal 8 karakter wajib diisi.');
+  const created=await userModel.createUser({full_name:full_name.trim(),email:email.trim().toLowerCase(),password,role:'pelanggan'});
+  return success(res,201,'Akun pelanggan berhasil dibuat',created);
+ } catch(e){ if(e.message?.includes('UNIQUE constraint failed')) return fail(res,409,'Email sudah terdaftar'); console.error(e); return fail(res,500,'Server Error'); }
 };
-
-/* =========================================================
- * GET /api/users/:id — satu pengguna
- * ========================================================= */
-
-const getUserById = async (req, res) => {
-  try {
-    const user = await userModel.findUserById(req.params.id);
-
-    if (!user) {
-      return fail(res, 404, 'Pengguna tidak ditemukan');
-    }
-
-    return success(
-      res,
-      200,
-      'Berhasil mengambil pengguna',
-      user
-    );
-  } catch (error) {
-    console.error('[getUserById]', error);
-    return fail(res, 500, 'Server Error');
-  }
+const updateUser = async (req,res) => {
+ try {
+  const {full_name,email}=req.body||{};
+  if((full_name!==undefined&&(typeof full_name!=='string'||!full_name.trim()))||(email!==undefined&&!isValidEmail(email))) return fail(res,400,'Data nama atau email tidak valid.');
+  if(full_name===undefined&&email===undefined) return fail(res,400,'Tidak ada data yang diperbarui.');
+  const updated=await userModel.updateUser(req.params.id,{full_name:full_name?.trim(),email:email?.trim().toLowerCase()});
+  return updated?success(res,200,'Pengguna berhasil diperbarui',updated):fail(res,404,'Pengguna tidak ditemukan');
+ } catch(e){ if(e.message?.includes('UNIQUE constraint failed')) return fail(res,409,'Email sudah terdaftar'); console.error(e); return fail(res,500,'Server Error'); }
 };
-
-/* =========================================================
- * POST /api/users — buat pengguna
- * ========================================================= */
-
-const createUser = async (req, res) => {
-  try {
-    const { full_name, email, password } = req.body;
-
-    if (
-      typeof full_name !== 'string' ||
-      !full_name.trim()
-    ) {
-      return fail(
-        res,
-        400,
-        'Validasi gagal',
-        'Nama lengkap wajib diisi'
-      );
-    }
-
-    if (!isValidEmail(email)) {
-      return fail(
-        res,
-        400,
-        'Validasi gagal',
-        'Format email tidak valid'
-      );
-    }
-
-    if (
-      typeof password !== 'string' ||
-      password.length < 8
-    ) {
-      return fail(
-        res,
-        400,
-        'Validasi gagal',
-        'Password wajib minimal 8 karakter'
-      );
-    }
-
-    // Role selalu pelanggan untuk registrasi umum.
-    // Password akan di-hash di userModel.js.
-    const created = await userModel.createUser({
-      full_name: full_name.trim(),
-      email: email.trim().toLowerCase(),
-      password,
-      role: 'pelanggan',
-    });
-
-    return success(
-      res,
-      201,
-      'Pengguna berhasil dibuat',
-      created
-    );
-  } catch (error) {
-    console.error('[createUser]', error);
-
-    if (
-      error.message?.includes('UNIQUE constraint failed')
-    ) {
-      return fail(res, 409, 'Email sudah terdaftar');
-    }
-
-    return fail(res, 500, 'Server Error');
-  }
+const deleteUser = async (req,res) => { try { const ok=await userModel.deleteUser(req.params.id); return ok?success(res,200,'Pengguna berhasil dihapus'):fail(res,404,'Pengguna tidak ditemukan'); } catch(e){ console.error(e); return fail(res,409,'Pengguna masih memiliki transaksi terkait'); } };
+const login = async (req,res) => {
+ try {
+  const {email,password}=req.body||{};
+  if(!isValidEmail(email)||typeof password!=='string'||!password) return fail(res,400,'Email dan password wajib diisi dengan benar.');
+  const user=await userModel.findUserByEmail(email.trim().toLowerCase());
+  if(!user||!(await bcrypt.compare(password,user.password))) return fail(res,401,'Email atau password salah.');
+  if(user.role!=='admin') return fail(res,403,'Akun tidak memiliki akses admin.');
+  const token=issueToken(user);
+  return success(res,200,'Login berhasil',{token,user:{id:user.id,full_name:user.full_name,email:user.email,role:user.role}});
+ } catch(e){ console.error('[login]',e); return fail(res,500,e.message==='JWT_SECRET belum dikonfigurasi.'?e.message:'Server Error'); }
 };
-
-/* =========================================================
- * PUT /api/users/:id — update pengguna
- * ========================================================= */
-
-const updateUser = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { full_name, email } = req.body;
-
-    if (
-      full_name !== undefined &&
-      (
-        typeof full_name !== 'string' ||
-        !full_name.trim()
-      )
-    ) {
-      return fail(
-        res,
-        400,
-        'Validasi gagal',
-        'Nama lengkap tidak valid'
-      );
-    }
-
-    if (
-      email !== undefined &&
-      !isValidEmail(email)
-    ) {
-      return fail(
-        res,
-        400,
-        'Validasi gagal',
-        'Format email tidak valid'
-      );
-    }
-
-    if (
-      full_name === undefined &&
-      email === undefined
-    ) {
-      return fail(
-        res,
-        400,
-        'Tidak ada data yang diperbarui'
-      );
-    }
-
-    // Role tidak dapat diubah melalui endpoint ini.
-    const updated = await userModel.updateUser(id, {
-      ...(full_name !== undefined && {
-        full_name: full_name.trim(),
-      }),
-      ...(email !== undefined && {
-        email: email.trim().toLowerCase(),
-      }),
-    });
-
-    if (!updated) {
-      return fail(res, 404, 'Pengguna tidak ditemukan');
-    }
-
-    return success(
-      res,
-      200,
-      'Pengguna berhasil diperbarui',
-      updated
-    );
-  } catch (error) {
-    console.error('[updateUser]', error);
-
-    if (
-      error.message?.includes('UNIQUE constraint failed')
-    ) {
-      return fail(res, 409, 'Email sudah terdaftar');
-    }
-
-    return fail(res, 500, 'Server Error');
-  }
+const customerLogin = async (req,res) => {
+ try {
+  const {email,password}=req.body||{};
+  if(!isValidEmail(email)||typeof password!=='string'||!password) return fail(res,400,'Email dan password wajib diisi dengan benar.');
+  const user=await userModel.findUserByEmail(email.trim().toLowerCase());
+  if(!user||!(await bcrypt.compare(password,user.password))) return fail(res,401,'Email atau password salah.');
+  if(user.role!=='pelanggan') return fail(res,403,'Akun bukan akun pelanggan.');
+  return success(res,200,'Login pelanggan berhasil',{token:issueToken(user),user:{id:user.id,full_name:user.full_name,email:user.email,role:user.role}});
+ } catch(e){ console.error(e); return fail(res,500,'Server Error'); }
 };
-
-/* =========================================================
- * DELETE /api/users/:id — hapus pengguna
- * ========================================================= */
-
-const deleteUser = async (req, res) => {
-  try {
-    const deleted = await userModel.deleteUser(req.params.id);
-
-    if (!deleted) {
-      return fail(res, 404, 'Pengguna tidak ditemukan');
-    }
-
-    return success(
-      res,
-      200,
-      'Pengguna berhasil dihapus'
-    );
-  } catch (error) {
-    console.error('[deleteUser]', error);
-
-    if (
-      error.message?.includes('FOREIGN KEY constraint failed')
-    ) {
-      return fail(
-        res,
-        409,
-        'Pengguna masih memiliki transaksi terkait'
-      );
-    }
-
-    return fail(res, 500, 'Server Error');
-  }
-};
-
-/* =========================================================
- * POST /api/users/login — login admin
- * ========================================================= */
-
-const login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
-
-    if (
-      typeof email !== 'string' ||
-      !email.trim() ||
-      typeof password !== 'string' ||
-      !password
-    ) {
-      return fail(
-        res,
-        400,
-        'Email dan password wajib diisi'
-      );
-    }
-
-    if (!isValidEmail(email)) {
-      return fail(res, 400, 'Format email tidak valid');
-    }
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    const user = await userModel.findUserByEmail(
-      normalizedEmail
-    );
-
-    if (
-      !user ||
-      !(await bcrypt.compare(password, user.password))
-    ) {
-      return fail(
-        res,
-        401,
-        'Email atau password salah'
-      );
-    }
-
-    if (user.role !== 'admin') {
-      return fail(
-        res,
-        403,
-        'Akun tidak memiliki akses admin'
-      );
-    }
-
-    return success(res, 200, 'Login berhasil', {
-      id: user.id,
-      full_name: user.full_name,
-      email: user.email,
-      role: user.role,
-    });
-  } catch (error) {
-    console.error('[login]', error);
-    return fail(res, 500, 'Server Error');
-  }
-};
-
-/* =========================================================
- * EXPORT
- * ========================================================= */
-
-module.exports = {
-  getAllUsers,
-  getUserById,
-  createUser,
-  updateUser,
-  deleteUser,
-  login,
-};
+const logout = async (req,res) => { try { await userModel.revokeUserTokens(req.user.id); return success(res,200,'Logout berhasil.'); } catch(e){ console.error(e); return fail(res,500,'Server Error'); } };
+module.exports={getAllUsers,getUserById,createUser,updateUser,deleteUser,login,customerLogin,logout};
