@@ -23,11 +23,13 @@ const convertOrder=async(req,res)=>{
  if(order.status!=='diproses')return response(res,409,'Hanya pesanan berstatus diproses yang dapat dikonversi.');
  const items=await dbAll('SELECT * FROM customer_order_items WHERE order_id=?',[order.id]);
  if(!items.length)return response(res,400,'Pesanan tidak memiliki item.');
+ const paymentMethod=String(req.body?.payment_method||'').toLowerCase();
+ if(!['tunai','transfer','qris'].includes(paymentMethod))return response(res,400,'Metode pembayaran harus tunai, transfer, atau qris.');
  const transactionId='TRX-'+Date.now()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
  try{
   await new Promise((resolve,reject)=>db.run('BEGIN IMMEDIATE',e=>e?reject(e):resolve()));
   try{
-   await new Promise((resolve,reject)=>db.run("INSERT INTO transactions(id,user_id,total_amount,payment_method,status,order_type) VALUES(?,?,?,?,'diproses','online')",[transactionId,order.user_id,order.total_amount,req.body?.payment_method||null],e=>e?reject(e):resolve()));
+   await new Promise((resolve,reject)=>db.run("INSERT INTO transactions(id,user_id,total_amount,payment_method,status,order_type) VALUES(?,?,?,?,'diproses','online')",[transactionId,order.user_id,order.total_amount,paymentMethod],e=>e?reject(e):resolve()));
    for(const item of items){
     await new Promise((resolve,reject)=>db.run('UPDATE products SET stock=stock-?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND stock>=?',[item.quantity,item.product_id,item.quantity],function(e){if(e)return reject(e);if(!this.changes)return reject(new Error('Stok produk tidak mencukupi.'));resolve();}));
     await new Promise((resolve,reject)=>db.run('INSERT INTO transaction_details(transaction_id,product_id,quantity,price_at_time,subtotal) VALUES(?,?,?,?,?)',[transactionId,item.product_id,item.quantity,item.price_at_time,item.subtotal],e=>e?reject(e):resolve()));
