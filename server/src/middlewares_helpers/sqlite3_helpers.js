@@ -48,6 +48,7 @@ const initializeDatabase = async () => {
   if (!transactionColumns.some(c => c.name === 'payment_method')) {
     await dbRun('ALTER TABLE transactions ADD COLUMN payment_method TEXT');
   }
+  await dbRun("UPDATE transactions SET status = 'diproses' WHERE status = 'pending' OR status IS NULL");
   console.log('Database berhasil diinisialisasi');
 };
 
