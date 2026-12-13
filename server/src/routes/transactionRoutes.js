@@ -8,7 +8,7 @@ router.use(authenticateToken,requireRole('admin'));
 router.get('/',controller.getAllTransactions);
 router.get('/:id',controller.getTransactionById);
 router.post('/offline',offline.createOfflineTransaction);
-router.post('/',controller.createTransaction);
+// Transaksi online hanya dibuat melalui konversi pesanan. Offline melalui endpoint khusus.
 router.put('/:id',controller.updateTransaction);
 router.delete('/:id',controller.deleteTransaction);
 module.exports=router;
