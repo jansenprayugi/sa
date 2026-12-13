@@ -38,5 +38,5 @@ const convertOrder=async(req,res)=>{
   return response(res,201,'Pesanan berhasil dikonversi menjadi transaksi.',{transaction_id:transactionId});
  }catch(e){console.error(e);return response(res,409,e.message||'Gagal mengonversi pesanan.');}
 };
-const cancelOrder=async(req,res)=>{try{const result=await dbRun("UPDATE customer_orders SET status='dibatalkan',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='diproses' AND transaction_id IS NULL",[req.params.id]);return result.changes?response(res,200,'Pesanan dibatalkan.'):response(res,409,'Pesanan tidak ditemukan atau sudah diproses.');}catch(e){console.error(e);return response(res,500,'Gagal membatalkan pesanan.');}};
+const cancelOrder=async(req,res)=>{try{const result=await dbRun("UPDATE customer_orders SET status='dibatalkan',updated_at=CURRENT_TIMESTAMP WHERE id=? AND user_id=? AND status='diproses' AND transaction_id IS NULL",[req.params.id,req.user.id]);return result.changes?response(res,200,'Pesanan dibatalkan.'):response(res,409,'Pesanan tidak ditemukan atau sudah diproses.');}catch(e){console.error(e);return response(res,500,'Gagal membatalkan pesanan.');}};
 module.exports={createOrder,getOrders,getMyOrders,convertOrder,cancelOrder};
