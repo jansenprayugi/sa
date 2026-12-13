@@ -1,7 +1,7 @@
 {
   "name": "universal_api",
   "version": "1.0.0",
-  "description": "Template server",
+  "description": "JSONut API",
   "license": "ISC",
   "author": "ricky",
   "type": "commonjs",
@@ -16,6 +16,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.2",
     "multer": "^2.5.0",
     "sqlite3": "^6.0.1"
   },
