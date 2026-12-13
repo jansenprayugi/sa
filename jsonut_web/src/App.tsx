@@ -30,6 +30,7 @@ import ProductForm from './components/ProductForm';
 import ProductList from './components/ProductList';
 import StockList from './components/StockList';
 import TransactionList from './components/TransactionList';
+import OrderManagement from './components/OrderManagement';
 
 const ITEMS_PER_PAGE = 5;
 
