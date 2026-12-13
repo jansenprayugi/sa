@@ -67,6 +67,11 @@ export default function OrderManagement() {
     void loadOrders();
   }, [loadOrders]);
 
+  useEffect(() => {
+    const pendingCancellation = orders.find((order) => order.status === 'menunggu_konfirmasi_pembatalan');
+    if (pendingCancellation && !selectedOrder) setSelectedOrder(pendingCancellation);
+  }, [orders, selectedOrder]);
+
   const processOrder = async (order: Order) => {
     if (busyId) return;
     setBusyId(order.id);
@@ -117,7 +122,7 @@ export default function OrderManagement() {
     <section className="order-management-panel">
       <div className="order-panel-heading">
         <div>
-          <span className="order-panel-eyebrow">PESANAN DARI APLIKASI MOBILE</span>
+          
           <h3>Pesanan Online Masuk</h3>
           
         </div>
@@ -142,7 +147,7 @@ export default function OrderManagement() {
       ) : incomingOrders.length === 0 ? (
         <div className="order-empty-state">
           <strong>Belum ada pesanan masuk</strong>
-          <span>Pesanan yang dibuat pelanggan melalui aplikasi Mobile akan muncul di sini.</span>
+          
         </div>
       ) : (
         <div className="order-table-wrapper">
