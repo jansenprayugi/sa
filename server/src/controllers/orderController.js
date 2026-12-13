@@ -27,7 +27,7 @@ const convertOrder=async(req,res)=>{
  try{
   await new Promise((resolve,reject)=>db.run('BEGIN IMMEDIATE',e=>e?reject(e):resolve()));
   try{
-   await new Promise((resolve,reject)=>db.run("INSERT INTO transactions(id,user_id,total_amount,payment_method,status,order_type) VALUES(?,?,?,?,'diproses','online')",[transactionId,order.user_id,order.total_amount,paymentMethod],e=>e?reject(e):resolve()));
+   await new Promise((resolve,reject)=>db.run("INSERT INTO transactions(id,user_id,total_amount,payment_method,status,order_type) VALUES(?,?,?,NULL,'diproses','online')",[transactionId,order.user_id,order.total_amount],e=>e?reject(e):resolve()));
    for(const item of items){
     await new Promise((resolve,reject)=>db.run('UPDATE products SET stock=stock-?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND stock>=?',[item.quantity,item.product_id,item.quantity],function(e){if(e)return reject(e);if(!this.changes)return reject(new Error('Stok produk tidak mencukupi.'));resolve();}));
     await new Promise((resolve,reject)=>db.run('INSERT INTO transaction_details(transaction_id,product_id,quantity,price_at_time,subtotal) VALUES(?,?,?,?,?)',[transactionId,item.product_id,item.quantity,item.price_at_time,item.subtotal],e=>e?reject(e):resolve()));
