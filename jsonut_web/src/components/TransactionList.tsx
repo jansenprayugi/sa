@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import axiosClient from '../api/axiosClient';
 import type { Transaction } from '../types/data_type';
+import OfflineTransactionForm from './OfflineTransactionForm';
 
 const ITEMS_PER_PAGE = 5;
 
@@ -266,6 +267,7 @@ export default function TransactionList() {
 
   return (
     <div className="transaction-page">
+      <OfflineTransactionForm onCreated={getTransactions} />
       <div className="transaction-toolbar">
         <input
           type="text"
