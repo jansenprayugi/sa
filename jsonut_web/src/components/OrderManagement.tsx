@@ -93,8 +93,25 @@ export default function OrderManagement() {
   };
 
   const incomingOrders = orders.filter(
-    (order) => !order.transaction_id && order.status !== 'dibatalkan'
+    (order) => !order.transaction_id && order.status !== 'dibatalkan' && order.status !== 'menunggu_pembayaran'
   );
+
+  const reviewCancellation = async (order: Order, decision: 'setujui' | 'tolak') => {
+    if (busyId) return;
+    setBusyId(order.id);
+    setError('');
+    setNotice('');
+    try {
+      const response = await axiosClient.patch('/api/orders/' + encodeURIComponent(order.id) + '/cancellation', { decision });
+      setNotice(response.data?.message || 'Permintaan pembatalan diperbarui.');
+      setSelectedOrder(null);
+      await loadOrders();
+    } catch (requestError: any) {
+      setError(requestError.response?.data?.message || 'Gagal memproses pembatalan.');
+    } finally {
+      setBusyId('');
+    }
+  };
 
   return (
     <section className="order-management-panel">
@@ -102,7 +119,7 @@ export default function OrderManagement() {
         <div>
           <span className="order-panel-eyebrow">PESANAN DARI APLIKASI MOBILE</span>
           <h3>Pesanan Online Masuk</h3>
-          <p>Periksa pesanan pelanggan, lalu proses agar tercatat sebagai transaksi.</p>
+          
         </div>
         <div className="order-panel-heading-actions">
           <span className="order-count">{incomingOrders.length} pesanan</span>
@@ -161,7 +178,7 @@ export default function OrderManagement() {
                   </td>
                   <td className="transaction-amount">{formatRupiah(order.total_amount)}</td>
                   <td>{formatDate(order.created_at)}</td>
-                  <td><span className="order-status-pill">{order.status}</span></td>
+                  <td><span className="order-status-pill">{order.status === 'menunggu_konfirmasi_pembatalan' ? 'Menunggu Konfirmasi Pembatalan' : order.status === 'dibayar' ? 'Dibayar' : 'Diproses'}</span></td>
                   <td>
                     <div className="order-row-actions">
                       <button
@@ -171,14 +188,16 @@ export default function OrderManagement() {
                       >
                         Detail
                       </button>
-                      <button
-                        type="button"
-                        className="order-process-button"
-                        disabled={busyId === order.id}
-                        onClick={() => void processOrder(order)}
-                      >
-                        {busyId === order.id ? 'Memproses...' : 'Proses Pesanan'}
-                      </button>
+                      {order.status === 'menunggu_konfirmasi_pembatalan' ? (
+                        <>
+                          <button type="button" className="order-process-button" disabled={!!busyId} onClick={() => void reviewCancellation(order, 'setujui')}>Setujui</button>
+                          <button type="button" className="order-detail-button" disabled={!!busyId} onClick={() => void reviewCancellation(order, 'tolak')}>Tolak</button>
+                        </>
+                      ) : order.status === 'dibayar' ? (
+                        <button type="button" className="order-process-button" disabled={!!busyId} onClick={() => void processOrder(order)}>
+                          {busyId === order.id ? 'Memproses...' : 'Proses Pesanan'}
+                        </button>
+                      ) : null}
                     </div>
                   </td>
                 </tr>
@@ -221,14 +240,16 @@ export default function OrderManagement() {
             </div>
             <footer className="order-detail-footer">
               <button type="button" className="order-detail-cancel" onClick={() => setSelectedOrder(null)}>Tutup</button>
-              <button
-                type="button"
-                className="order-process-button"
-                disabled={busyId === selectedOrder.id}
-                onClick={() => void processOrder(selectedOrder)}
-              >
-                {busyId === selectedOrder.id ? 'Memproses...' : 'Proses menjadi Transaksi'}
-              </button>
+              {selectedOrder.status === 'menunggu_konfirmasi_pembatalan' ? (
+                <>
+                  <button type="button" className="order-process-button" disabled={!!busyId} onClick={() => void reviewCancellation(selectedOrder, 'setujui')}>Setujui Pembatalan</button>
+                  <button type="button" className="order-detail-button" disabled={!!busyId} onClick={() => void reviewCancellation(selectedOrder, 'tolak')}>Tolak</button>
+                </>
+              ) : selectedOrder.status === 'dibayar' ? (
+                <button type="button" className="order-process-button" disabled={!!busyId} onClick={() => void processOrder(selectedOrder)}>
+                  {busyId === selectedOrder.id ? 'Memproses...' : 'Proses menjadi Transaksi'}
+                </button>
+              ) : null}
             </footer>
           </section>
         </div>
