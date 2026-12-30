@@ -5,11 +5,16 @@ const userModel = require('../models/userModel');
 const success = (res, code, message, data = null) => res.status(code).json({ success: true, message, data });
 const fail = (res, code, message, error = null) => res.status(code).json({ success: false, message, error });
 const isValidEmail = email => typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-const issueToken = user => {
-  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET belum dikonfigurasi.');
-  return jwt.sign({ sub: String(user.id), role: user.role, ver: Number(user.token_version || 0) },
-    process.env.JWT_SECRET, process.env.JWT_EXPIRES_IN || '8h');
-};
+
+const issueToken = user => jwt.sign(
+  {
+    sub: String(user.id),
+    role: user.role,
+    ver: Number(user.token_version || 0),
+  },
+  jwt.getSecret(),
+  process.env.JWT_EXPIRES_IN || '8h'
+);
 
 const getAllUsers = async (req,res) => { try { return success(res,200,'Berhasil mengambil semua pengguna',await userModel.findAllUsers()); } catch(e){ console.error(e); return fail(res,500,'Server Error'); } };
 const getUserById = async (req,res) => { try { const u=await userModel.findUserById(req.params.id); return u?success(res,200,'Berhasil mengambil pengguna',u):fail(res,404,'Pengguna tidak ditemukan'); } catch(e){ console.error(e); return fail(res,500,'Server Error'); } };
@@ -40,7 +45,7 @@ const login = async (req,res) => {
   if(user.role!=='admin') return fail(res,403,'Akun tidak memiliki akses admin.');
   const token=issueToken(user);
   return success(res,200,'Login berhasil',{token,user:{id:user.id,full_name:user.full_name,email:user.email,role:user.role}});
- } catch(e){ console.error('[login]',e); return fail(res,500,e.message==='JWT_SECRET belum dikonfigurasi.'?e.message:'Server Error'); }
+ } catch(e){ console.error('[login]',e); return fail(res,500,e.message.includes('JWT_SECRET')?e.message:'Server Error'); }
 };
 const customerLogin = async (req,res) => {
  try {
@@ -50,7 +55,7 @@ const customerLogin = async (req,res) => {
   if(!user||!(await bcrypt.compare(password,user.password))) return fail(res,401,'Email atau password salah.');
   if(user.role!=='pelanggan') return fail(res,403,'Akun bukan akun pelanggan.');
   return success(res,200,'Login pelanggan berhasil',{token:issueToken(user),user:{id:user.id,full_name:user.full_name,email:user.email,role:user.role}});
- } catch(e){ console.error(e); return fail(res,500,'Server Error'); }
+ } catch(e){ console.error(e); return fail(res,500,e.message.includes('JWT_SECRET')?e.message:'Server Error'); }
 };
 const logout = async (req,res) => { try { await userModel.revokeUserTokens(req.user.id); return success(res,200,'Logout berhasil.'); } catch(e){ console.error(e); return fail(res,500,'Server Error'); } };
 module.exports={getAllUsers,getUserById,createUser,updateUser,deleteUser,login,customerLogin,logout};
