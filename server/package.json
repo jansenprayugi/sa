@@ -1,7 +1,7 @@
 {
   "name": "universal_api",
   "version": "1.0.0",
-  "description": "Template server",
+  "description": "JSONut API",
   "license": "ISC",
   "author": "ricky",
   "type": "commonjs",

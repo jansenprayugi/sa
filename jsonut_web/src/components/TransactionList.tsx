@@ -61,7 +61,6 @@ export default function TransactionList() {
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState('');
 
-  // Mengambil data transaksi
   const getTransactions = useCallback(async () => {
     setIsLoading(true);
     setErrorMsg('');
@@ -102,7 +101,6 @@ export default function TransactionList() {
     getTransactions();
   }, [getTransactions]);
 
-  // Mengambil detail transaksi
   const getTransactionDetails = async (transaction: Transaction) => {
     setSelectedTransaction(transaction);
     setTransactionDetails([]);
@@ -144,7 +142,6 @@ export default function TransactionList() {
     }
   };
 
-  // Menutup modal detail
   const closeDetail = () => {
     setSelectedTransaction(null);
     setTransactionDetails([]);
@@ -152,7 +149,6 @@ export default function TransactionList() {
     setIsLoadingDetail(false);
   };
 
-  // Pencarian dan filter tanggal
   const filteredTransactions = useMemo(() => {
     return transactions.filter((transaction) => {
       const keyword = search.trim().toLowerCase();
@@ -188,12 +184,10 @@ export default function TransactionList() {
     currentPage * ITEMS_PER_PAGE
   );
 
-  // Kembali ke halaman pertama ketika filter berubah
   useEffect(() => {
     setCurrentPage(1);
   }, [search, startDate, endDate]);
 
-  // Menyesuaikan halaman jika jumlah data berubah
   useEffect(() => {
     if (currentPage > totalPages) {
       setCurrentPage(totalPages);
@@ -232,7 +226,6 @@ export default function TransactionList() {
     });
   };
 
-  // Tampilan loading
   if (isLoading) {
     return (
       <div className="transaction-message transaction-loading" role="status">
@@ -242,7 +235,6 @@ export default function TransactionList() {
     );
   }
 
-  // Tampilan error
   if (errorMsg) {
     return (
       <div
@@ -332,9 +324,7 @@ export default function TransactionList() {
             {paginatedTransactions.length > 0 ? (
               paginatedTransactions.map((transaction) => (
                 <tr key={transaction.id}>
-                  <td className="transaction-id">
-                    {transaction.id}
-                  </td>
+                  <td className="transaction-id">{transaction.id}</td>
 
                   <td>{formatDate(transaction.created_at)}</td>
 
@@ -342,7 +332,7 @@ export default function TransactionList() {
                     {formatRupiah(transaction.total_amount)}
                   </td>
 
-                  <td>{transaction.payment_method || '-'}</td>
+                  <td>{transaction.payment_method || 'Belum ditentukan'}</td>
 
                   <td>
                     {transaction.order_type === 'offline'
@@ -431,9 +421,7 @@ export default function TransactionList() {
                   INFORMASI PESANAN
                 </span>
 
-                <h3 id="transaction-modal-title">
-                  Detail Transaksi
-                </h3>
+                <h3 id="transaction-modal-title">Detail Transaksi</h3>
 
                 <p>{selectedTransaction.id}</p>
               </div>

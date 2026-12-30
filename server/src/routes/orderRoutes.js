@@ -1,0 +1,13 @@
+const express=require('express');
+const router=express.Router();
+const c=require('../controllers/orderController');
+const {authenticateToken,requireRole}=require('../middlewares/authMiddleware');
+router.use(authenticateToken);
+router.post('/',requireRole('pelanggan'),c.createOrder);
+router.get('/my',requireRole('pelanggan'),c.getMyOrders);
+router.patch('/:id/pay',requireRole('pelanggan'),c.markOrderPaid);
+router.get('/',requireRole('admin'),c.getOrders);
+router.post('/:id/convert',requireRole('admin'),c.convertOrder);
+router.patch('/:id/cancellation',requireRole('admin'),c.reviewCancellation);
+router.patch('/:id/cancel',requireRole('pelanggan'),c.cancelOrder);
+module.exports=router;

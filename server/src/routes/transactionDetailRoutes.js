@@ -1,40 +1,12 @@
-
-const express = require('express');
-const router = express.Router();
-
-const transactionDetailController = require('../controllers/transactionDetailController');
-
-// GET semua detail pesanan
-router.get('/', transactionDetailController.getAllTransactionDetails);
-
-// GET detail berdasarkan ID pesanan
-router.get(
-  '/transaction/:transactionId',
-  transactionDetailController.getDetailsByTransactionId
-);
-
-// GET satu detail berdasarkan ID
-router.get(
-  '/:id',
-  transactionDetailController.getTransactionDetailById
-);
-
-// POST menambahkan produk ke pesanan
-router.post(
-  '/',
-  transactionDetailController.createTransactionDetail
-);
-
-// PUT memperbarui detail produk
-router.put(
-  '/:id',
-  transactionDetailController.updateTransactionDetail
-);
-
-// DELETE satu produk dari pesanan
-router.delete(
-  '/:id',
-  transactionDetailController.deleteTransactionDetail
-);
-
-module.exports = router;
+const express=require('express');
+const router=express.Router();
+const controller=require('../controllers/transactionDetailController');
+const {authenticateToken,requireRole}=require('../middlewares/authMiddleware');
+router.use(authenticateToken,requireRole('admin'));
+router.get('/',controller.getAllTransactionDetails);
+router.get('/transaction/:transactionId',controller.getDetailsByTransactionId);
+router.get('/:id',controller.getTransactionDetailById);
+router.post('/',controller.createTransactionDetail);
+router.put('/:id',controller.updateTransactionDetail);
+router.delete('/:id',controller.deleteTransactionDetail);
+module.exports=router;

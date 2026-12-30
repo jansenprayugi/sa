@@ -243,7 +243,7 @@ const createTransaction = async (req, res) => {
     }
 
     // Validasi status pesanan.
-    const finalStatus = status ?? 'pending';
+    const finalStatus = status ?? 'diproses';
 
     if (
       typeof finalStatus !== 'string' ||
