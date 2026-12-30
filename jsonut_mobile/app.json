@@ -11,20 +11,17 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "JSONut menggunakan kamera untuk memindai QRIS simulasi saat demonstrasi pembayaran.",
         "NSLocationWhenInUseUsageDescription": "JSONut menggunakan lokasi untuk menentukan lokasi pengantaran pesanan."
       }
     },
     "android": {
       "permissions": [
-        "CAMERA",
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
         "POST_NOTIFICATIONS"
       ]
     },
     "plugins": [
-      ["expo-camera", { "cameraPermission": "Izinkan JSONut menggunakan kamera untuk memindai QRIS simulasi." }],
       ["expo-location", { "locationWhenInUsePermission": "Izinkan JSONut mengakses lokasi untuk pengantaran." }],
       ["expo-notifications"]
     ]
