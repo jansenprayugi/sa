@@ -2699,3 +2699,99 @@ button:disabled {
   .order-detail-footer { flex-direction: column-reverse; }
   .order-detail-footer button { width: 100%; }
 }
+
+
+/* UI CONSISTENCY PATCH — shared controls and responsive tables */
+select,
+textarea {
+  font: inherit;
+}
+
+select,
+textarea {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--text);
+}
+
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--pink-dark);
+  background: var(--yellow-light);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--taro-dark);
+  outline-offset: 3px;
+}
+
+.offline-transaction-form p[role="status"] {
+  margin: 0;
+  padding: 11px 13px;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  background: var(--mint-light);
+  color: #14532d;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@media (max-width: 760px) {
+  .main-content {
+    padding: 18px;
+  }
+
+  .data-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .order-panel-heading-actions {
+    flex-wrap: wrap;
+  }
+
+  .order-row-actions {
+    flex-wrap: wrap;
+  }
+
+  .transaction-pagination {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 14px;
+  }
+
+  .order-detail-dialog,
+  .transaction-modal {
+    border-width: 3px;
+    border-radius: 14px;
+  }
+
+  .order-detail-header,
+  .order-detail-customer,
+  .order-detail-items {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .order-detail-total {
+    margin-left: 15px;
+    margin-right: 15px;
+  }
+
+  .order-detail-footer {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+}
