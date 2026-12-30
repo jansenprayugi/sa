@@ -11,7 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "JSONut menggunakan kamera untuk mengambil foto bukti pembayaran.",
+        "NSCameraUsageDescription": "JSONut menggunakan kamera untuk memindai QRIS simulasi saat demonstrasi pembayaran.",
         "NSLocationWhenInUseUsageDescription": "JSONut menggunakan lokasi untuk menentukan lokasi pengantaran pesanan."
       }
     },
@@ -24,7 +24,7 @@
       ]
     },
     "plugins": [
-      ["expo-camera", { "cameraPermission": "Izinkan JSONut menggunakan kamera untuk foto bukti pembayaran." }],
+      ["expo-camera", { "cameraPermission": "Izinkan JSONut menggunakan kamera untuk memindai QRIS simulasi." }],
       ["expo-location", { "locationWhenInUsePermission": "Izinkan JSONut mengakses lokasi untuk pengantaran." }],
       ["expo-notifications"]
     ]
