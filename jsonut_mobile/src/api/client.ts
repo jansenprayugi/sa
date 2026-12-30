@@ -28,7 +28,7 @@ export const imageUrl = (path?: string | null) => {
   // Kompatibilitas jika ada data lama yang menyimpan localhost secara penuh.
   if (/^https?:\/\//i.test(path)) {
     return path.replace(
-      /^https?:\/\/(localhost|127\.0\.0\.1)(:\\d+)?/i,
+      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i,
       API_URL
     );
   }
