@@ -19,6 +19,7 @@ const orderRoutes = require('./src/routes/orderRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
 
 /* ==========================================
  * MIDDLEWARE: CORS
@@ -137,7 +138,7 @@ const startServer = async () => {
 
     console.log('Database berhasil diinisialisasi');
 
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, HOST, () => {
       console.log(
         `JSONut Server berjalan di http://localhost:${PORT}`
       );
