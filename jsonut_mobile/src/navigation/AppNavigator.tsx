@@ -49,13 +49,30 @@ export default function AppNavigator() {
   );
 
   useEffect(() => {
+    const interceptorId = apiClient.interceptors.response.use(
+      (response) => response,
+      async (error) => {
+        if (error.response?.status === 401) {
+          await SecureStore.deleteItemAsync('jsonut_token');
+          setToken(null);
+          setCart([]);
+          setPaymentOrderId(null);
+        }
+        return Promise.reject(error);
+      }
+    );
+    return () => apiClient.interceptors.response.eject(interceptorId);
+  }, []);
+
+  useEffect(() => {
     SecureStore.getItemAsync('jsonut_token')
       .then(async (storedToken) => {
         if (!storedToken) return;
         try {
           const payload = storedToken.split('.')[1];
           const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
-          const claims = JSON.parse(atob(normalized));
+          const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+          const claims = JSON.parse(atob(padded));
           if (claims.exp && Number(claims.exp) * 1000 <= Date.now()) {
             await SecureStore.deleteItemAsync('jsonut_token');
             setToken(null);
@@ -484,6 +501,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fffbeb',
+    backgroundColor: '#f8f1e8',
   },
 });
