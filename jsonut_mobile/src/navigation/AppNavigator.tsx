@@ -301,7 +301,7 @@ export default function AppNavigator() {
       return;
     }
 
-    if (orderType === 'delivery' && (!recipientName.trim() || !/^\\+?[0-9]{9,15}$/.test(recipientPhone.replace(/[\\s-]/g, '')) || !address.trim())) {
+    if (orderType === 'delivery' && (!recipientName.trim() || !/^\+?[0-9]{9,15}$/.test(recipientPhone.replace(/[\s-]/g, '')) || !address.trim())) {
       Alert.alert('Data pengantaran belum lengkap', 'Isi nama penerima, nomor WhatsApp yang valid, dan alamat lengkap sebelum melanjutkan.');
       return;
     }
