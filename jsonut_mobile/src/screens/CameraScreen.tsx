@@ -6,7 +6,7 @@ import type { ScreenProps } from '../types/navigation';
 export default function CameraScreen({ navigation }: ScreenProps<'Camera'>) {
   const [permission, requestPermission] = useCameraPermissions();
   const [facing, setFacing] = useState<'back' | 'front'>('back');
-  if (!permission) return <View style={styles.center}><ActivityIndicator size="large" color="#71343b" /></View>;
+  if (!permission) return <View style={styles.center}><ActivityIndicator size="large" color="#da5391" /></View>;
   if (!permission.granted) return (
     <View style={styles.permissionPage}>
       <View style={styles.cameraMark}><Text style={styles.cameraMarkText}>KAMERA</Text></View>
@@ -34,16 +34,16 @@ export default function CameraScreen({ navigation }: ScreenProps<'Camera'>) {
   );
 }
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8f1e8' },
-  permissionPage: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: '#f8f1e8' },
-  cameraMark: { width: 96, height: 70, borderRadius: 16, borderWidth: 2, borderColor: '#e7d9cd', backgroundColor: '#eee0d2', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  cameraMarkText: { fontSize: 11, fontWeight: '900', letterSpacing: 1.5, color: '#71343b' },
-  title: { fontSize: 23, fontWeight: '900', color: '#3c2925' },
-  description: { maxWidth: 290, textAlign: 'center', fontSize: 12, lineHeight: 19, color: '#8d776d', marginTop: 9, marginBottom: 22 },
-  primary: { paddingHorizontal: 28, paddingVertical: 14, borderRadius: 14, backgroundColor: '#71343b' },
-  primaryText: { fontSize: 12, fontWeight: '900', color: '#fff8ec' },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff7fb' },
+  permissionPage: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, backgroundColor: '#fff7fb' },
+  cameraMark: { width: 96, height: 70, borderRadius: 16, borderWidth: 2, borderColor: '#f1d6e4', backgroundColor: '#f8e2ed', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  cameraMarkText: { fontSize: 11, fontWeight: '900', letterSpacing: 1.5, color: '#da5391' },
+  title: { fontSize: 23, fontWeight: '900', color: '#4c3041' },
+  description: { maxWidth: 290, textAlign: 'center', fontSize: 12, lineHeight: 19, color: '#987b8c', marginTop: 9, marginBottom: 22 },
+  primary: { paddingHorizontal: 28, paddingVertical: 14, borderRadius: 14, backgroundColor: '#da5391' },
+  primaryText: { fontSize: 12, fontWeight: '900', color: '#fffafd' },
   secondary: { padding: 14, marginTop: 7 },
-  secondaryText: { fontSize: 11, fontWeight: '800', color: '#8d776d' },
+  secondaryText: { fontSize: 11, fontWeight: '800', color: '#987b8c' },
   cameraPage: { flex: 1, backgroundColor: '#000' },
   camera: { flex: 1 },
   overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'space-between', padding: 18 },
@@ -54,5 +54,5 @@ const styles = StyleSheet.create({
   bottomBar: { alignItems: 'center', gap: 13, marginBottom: 15 },
   hint: { fontSize: 12, fontWeight: '800', color: '#fff', backgroundColor: 'rgba(0,0,0,0.45)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 18 },
   flipButton: { paddingHorizontal: 21, paddingVertical: 13, borderRadius: 24, backgroundColor: '#fff' },
-  flipText: { fontSize: 12, fontWeight: '900', color: '#71343b' },
+  flipText: { fontSize: 12, fontWeight: '900', color: '#da5391' },
 });
