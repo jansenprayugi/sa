@@ -119,7 +119,7 @@ export default function HomeScreen({ navigation, products, orders, coupons, onCo
 
           {tab === 'coupons' && <>
             <View style={styles.pageIntro}><Text style={styles.eyebrow}>HADIAH UNTUKMU</Text><Text style={styles.pageTitle}>Kupon Saya</Text><Text style={styles.muted}>Gunakan kupon yang tersedia untuk mendapatkan potongan harga saat checkout.</Text></View>
-            <View style={styles.orderRefresh}><Text style={styles.orderCount}>{coupons.filter(c => !c.is_used).length} kupon tersedia</Text><Pressable onPress={onCouponsRefresh}><Text style={styles.seeAll}>Muat ulang</Text></Pressable></View>
+            <View style={styles.orderRefresh}><Text style={styles.orderCount}>{coupons.filter(c => !c.is_used && !c.is_exhausted).length} kupon tersedia</Text><Pressable onPress={onCouponsRefresh}><Text style={styles.seeAll}>Muat ulang</Text></Pressable></View>
             {coupons.length ? coupons.map((coupon) => (
               <View key={coupon.id} style={[styles.couponCard, !!coupon.is_used && styles.couponUsed]}>
                 <View style={styles.couponTop}><Text style={styles.couponTag}>{coupon.source === 'welcome' ? 'WELCOME GIFT' : coupon.source === 'loyalty' ? 'LOYALTY REWARD' : 'PROMO JSONUT'}</Text><Text style={styles.couponValue}>{coupon.discount_type === 'percentage' ? coupon.discount_value + '%' : 'Rp ' + Number(coupon.discount_value).toLocaleString('id-ID')}</Text></View>
