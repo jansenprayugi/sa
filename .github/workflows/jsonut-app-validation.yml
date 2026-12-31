@@ -1,0 +1,58 @@
+name: JSONut App Validation
+
+on:
+  push:
+    branches:
+      - feature/jsonut-mobile-app
+  pull_request:
+    branches:
+      - feature/jsonut-mobile-app
+
+jobs:
+  web-build:
+    name: Web Admin Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jsonut_web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: jsonut_web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  mobile-typecheck:
+    name: Mobile TypeScript Check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jsonut_mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run typecheck
+
+  server-syntax:
+    name: Server JavaScript Syntax
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check server JavaScript
+        run: |
+          node --check server/server.js
+          node --check server/src/controllers/couponController.js
+          node --check server/src/controllers/orderController.js
+          node --check server/src/controllers/userController.js
+          node --check server/src/controllers/transactionController.js
+          node --check server/src/middlewares_helpers/sqlite3_helpers.js
+          node --check server/src/routes/couponRoutes.js
