@@ -46,7 +46,6 @@ const listMyCoupons = async (req, res) => {
        LEFT JOIN coupon_redemptions r ON r.coupon_id = c.id AND r.user_id = ?
        WHERE c.is_active = 1 AND (c.assigned_user_id = ? OR c.assigned_user_id IS NULL)
        AND (c.expires_at IS NULL OR datetime(c.expires_at) > datetime('now'))
-       AND (c.usage_limit IS NULL OR c.used_count < c.usage_limit)
        ORDER BY is_used ASC, c.created_at DESC`,
       [req.user.id, req.user.id]
     );
