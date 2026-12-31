@@ -54,6 +54,8 @@ const initializeDatabase = async () => {
 
   const orderColumns = await dbAll('PRAGMA table_info(customer_orders)');
   if (!orderColumns.some(c => c.name === 'delivery_address')) await dbRun('ALTER TABLE customer_orders ADD COLUMN delivery_address TEXT');
+  if (!orderColumns.some(c => c.name === 'recipient_name')) await dbRun('ALTER TABLE customer_orders ADD COLUMN recipient_name TEXT');
+  if (!orderColumns.some(c => c.name === 'recipient_phone')) await dbRun('ALTER TABLE customer_orders ADD COLUMN recipient_phone TEXT');
   if (!orderColumns.some(c => c.name === 'delivery_latitude')) await dbRun('ALTER TABLE customer_orders ADD COLUMN delivery_latitude REAL');
   if (!orderColumns.some(c => c.name === 'delivery_longitude')) await dbRun('ALTER TABLE customer_orders ADD COLUMN delivery_longitude REAL');
   if (!orderColumns.some(c => c.name === 'order_type')) await dbRun("ALTER TABLE customer_orders ADD COLUMN order_type TEXT NOT NULL DEFAULT 'delivery'");
