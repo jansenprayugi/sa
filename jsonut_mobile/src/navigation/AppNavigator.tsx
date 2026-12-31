@@ -233,6 +233,8 @@ export default function AppNavigator() {
     setToken(null);
     setCart([]);
     setPaymentOrderId(null);
+    setSelectedCouponCode(null);
+    setCoupons([]);
   }
 
   function add(product: Product) {
@@ -464,6 +466,8 @@ export default function AppNavigator() {
                   0
                 )}
                 orders={orders}
+                coupons={coupons}
+                onCouponsRefresh={loadCoupons}
                 onRefresh={() => { loadProducts(); loadOrders(); }}
                 onLogout={logout}
                 onCart={() => props.navigation.navigate('Cart')}
@@ -486,6 +490,15 @@ export default function AppNavigator() {
                 {...props}
                 cart={cart}
                 total={total}
+                discount={(() => {
+                  const coupon = coupons.find(c => c.code === selectedCouponCode && !c.is_used);
+                  if (!coupon || total < Number(coupon.minimum_order || 0)) return 0;
+                  const raw = coupon.discount_type === 'percentage' ? total * Number(coupon.discount_value) / 100 : Number(coupon.discount_value);
+                  return Math.min(total, Math.round(coupon.max_discount == null ? raw : Math.min(raw, Number(coupon.max_discount))));
+                })()}
+                coupons={coupons}
+                selectedCouponCode={selectedCouponCode}
+                onSelectCoupon={setSelectedCouponCode}
                 address={address}
                 recipientName={recipientName}
                 recipientPhone={recipientPhone}
