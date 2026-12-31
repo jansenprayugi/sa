@@ -104,7 +104,9 @@ function AdminLayout() {
         ? 'Stok'
         : location.pathname === '/transaksi'
           ? 'Transaksi'
-          : 'Dashboard';
+          : location.pathname === '/kupon'
+            ? 'Kupon'
+            : 'Dashboard';
 
   // Data produk
   const [products, setProducts] = useState<Product[]>([]);
@@ -412,6 +414,8 @@ function AdminLayout() {
         {activeTab === 'Transaksi' && (
           <><OrderManagement /><TransactionList /></>
         )}
+
+        {activeTab === 'Kupon' && <CouponManagement />}
       </div>
 
       {/* Modal tambah/edit produk */}
