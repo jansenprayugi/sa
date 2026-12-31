@@ -83,7 +83,7 @@ const createCoupon = async (req, res) => {
   try {
     const result = await dbRun(
       `INSERT INTO coupons (code,title,description,discount_type,discount_value,minimum_order,max_discount,usage_limit,expires_at,is_active,source)
-       VALUES (?,?,?,?,?,?,?,?,?,1,'promo')`,
+       VALUES (?,?,?,?,?,?,?, ?,datetime(?, '+1 day'),1,'promo')`,
       [normalizedCode, String(title).trim(), String(description || '').trim(), discount_type, value, minimum, cap, limit, expires_at || null]
     );
     const coupon = await dbGet('SELECT * FROM coupons WHERE id = ?', [result.lastID]);
