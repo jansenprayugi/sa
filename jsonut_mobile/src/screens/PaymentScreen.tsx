@@ -1,5 +1,6 @@
-import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback } from 'react';
+import { ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import type { ScreenProps } from '../types/navigation';
 import { rupiah } from '../utils/currency';
 
@@ -7,11 +8,17 @@ type Props = ScreenProps<'Payment'> & {
   amount: number;
   busy: boolean;
   onConfirm: () => void;
-  onLater: () => void;
   onCamera: () => void;
 };
 
-export default function PaymentScreen({ route, amount, busy, onConfirm, onLater, onCamera }: Props) {
+export default function PaymentScreen({ route, amount, busy, onConfirm, onCamera }: Props) {
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener('hardwareBackPress', () => true);
+      return () => subscription.remove();
+    }, [])
+  );
+
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <View style={styles.heading}>
@@ -25,13 +32,12 @@ export default function PaymentScreen({ route, amount, busy, onConfirm, onLater,
         <Text style={styles.amount}>{rupiah(amount)}</Text>
         <View style={styles.separator} />
         <View style={styles.detailRow}><Text style={styles.detailLabel}>Nomor pesanan</Text><Text style={styles.detailValue}>#{route.params.orderId}</Text></View>
-        <View style={styles.detailRow}><Text style={styles.detailLabel}>Metode</Text><Text style={styles.detailValue}>Pembayaran</Text></View>
-        <View style={styles.note}><Text style={styles.noteTitle}>Konfirmasi pembayaran</Text><Text style={styles.noteText}>Pastikan rincian pesanan sudah sesuai sebelum melanjutkan. Setelah dikonfirmasi, pesanan akan diteruskan untuk diproses.</Text></View>
+        <View style={styles.detailRow}><Text style={styles.detailLabel}>Metode</Text><Text style={styles.detailValue}>Konfirmasi internal</Text></View>
+        <View style={styles.note}><Text style={styles.noteTitle}>Konfirmasi pembayaran</Text><Text style={styles.noteText}>Pastikan rincian pesanan sudah sesuai. Tekan tombol konfirmasi untuk meneruskan pesanan ke JSONut.</Text></View>
         <Pressable style={styles.cameraButton} onPress={onCamera}><Text style={styles.cameraButtonText}>Buka Kamera</Text></Pressable>
         <Pressable style={[styles.primary, busy && styles.disabled]} onPress={onConfirm} disabled={busy}>
           {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Konfirmasi Pembayaran</Text>}
         </Pressable>
-        <Pressable style={styles.secondary} onPress={onLater}><Text style={styles.secondaryText}>Lakukan nanti</Text></Pressable>
       </View>
     </ScrollView>
   );
@@ -62,6 +68,4 @@ const styles = StyleSheet.create({
   primary: { padding: 15, borderRadius: 13, alignItems: 'center', backgroundColor: '#da5391', marginTop: 10 },
   primaryText: { fontSize: 11, fontWeight: '900', color: '#fffafd' },
   disabled: { opacity: 0.6 },
-  secondary: { padding: 13, alignItems: 'center', marginTop: 5 },
-  secondaryText: { fontSize: 10, fontWeight: '800', color: '#987b8c' },
 });
