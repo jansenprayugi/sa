@@ -150,6 +150,12 @@ export default function AppNavigator() {
       const response = await apiClient.get('/api/products');
       setProducts(response.data?.data || []);
     } catch (error: any) {
+      if (error.response?.status === 401) {
+        await SecureStore.deleteItemAsync('jsonut_token');
+        setToken(null);
+        setCart([]);
+        return;
+      }
       Alert.alert(
         'Katalog',
         error.response?.data?.message || 'Gagal memuat produk'
@@ -162,6 +168,12 @@ export default function AppNavigator() {
       const response = await apiClient.get('/api/orders/my');
       setOrders(response.data?.data || []);
     } catch (error: any) {
+      if (error.response?.status === 401) {
+        await SecureStore.deleteItemAsync('jsonut_token');
+        setToken(null);
+        setCart([]);
+        return;
+      }
       Alert.alert(
         'Pesanan',
         error.response?.data?.message || 'Gagal memuat pesanan'
@@ -377,10 +389,11 @@ export default function AppNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: '#fffbeb' },
-        headerTintColor: '#111',
-        headerTitleStyle: { fontWeight: '900' },
-        contentStyle: { backgroundColor: '#fffbeb' },
+        headerStyle: { backgroundColor: '#f8f1e8' },
+        headerTintColor: '#71343b',
+        headerTitleStyle: { fontWeight: '900', color: '#3c2925' },
+        headerShadowVisible: false,
+        contentStyle: { backgroundColor: '#f8f1e8' },
       }}
     >
       {!token ? (
