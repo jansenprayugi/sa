@@ -37,14 +37,14 @@ export default function OrdersScreen({ orders, onRefresh, onCancel }: Props) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#f8f1e8' },
+  page: { flex: 1, backgroundColor: '#fff7fb' },
   content: { padding: 17, paddingBottom: 30 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
-  eyebrow: { fontSize: 9, fontWeight: '900', letterSpacing: 1.4, color: '#a34c55' },
-  title: { fontSize: 23, fontWeight: '900', color: '#3c2925', marginTop: 5 },
-  refresh: { paddingHorizontal: 12, paddingVertical: 9, backgroundColor: '#eee0d2', borderRadius: 10 },
-  link: { fontSize: 10, fontWeight: '900', color: '#71343b' },
-  empty: { padding: 28, alignItems: 'center', backgroundColor: '#fffdf9', borderRadius: 16, borderWidth: 1, borderColor: '#e7d9cd' },
-  emptyTitle: { fontSize: 13, fontWeight: '900', color: '#49332e', textAlign: 'center' },
-  emptyText: { fontSize: 10, lineHeight: 16, color: '#8d776d', textAlign: 'center', marginTop: 6 },
+  eyebrow: { fontSize: 9, fontWeight: '900', letterSpacing: 1.4, color: '#c64f8c' },
+  title: { fontSize: 23, fontWeight: '900', color: '#4c3041', marginTop: 5 },
+  refresh: { paddingHorizontal: 12, paddingVertical: 9, backgroundColor: '#f8e2ed', borderRadius: 10 },
+  link: { fontSize: 10, fontWeight: '900', color: '#da5391' },
+  empty: { padding: 28, alignItems: 'center', backgroundColor: '#fffafd', borderRadius: 16, borderWidth: 1, borderColor: '#f1d6e4' },
+  emptyTitle: { fontSize: 13, fontWeight: '900', color: '#58384b', textAlign: 'center' },
+  emptyText: { fontSize: 10, lineHeight: 16, color: '#987b8c', textAlign: 'center', marginTop: 6 },
 });
