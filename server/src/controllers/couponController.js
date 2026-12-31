@@ -40,7 +40,7 @@ const listMyCoupons = async (req, res) => {
   try {
     const coupons = await dbAll(
       `SELECT c.id,c.code,c.title,c.description,c.discount_type,c.discount_value,c.minimum_order,c.max_discount,c.expires_at,c.source,
-        CASE WHEN r.id IS NULL THEN 0 ELSE 1 END AS is_used
+        CASE WHEN r.id IS NULL THEN 0 ELSE 1 END AS is_used,\n        CASE WHEN c.usage_limit IS NOT NULL AND c.used_count >= c.usage_limit THEN 1 ELSE 0 END AS is_exhausted
        FROM coupons c
        LEFT JOIN coupon_redemptions r ON r.coupon_id = c.id AND r.user_id = ?
        WHERE c.is_active = 1 AND (c.assigned_user_id = ? OR c.assigned_user_id IS NULL)
