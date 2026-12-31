@@ -189,7 +189,7 @@ export default function OrderManagement() {
                   </td>
                   <td className="transaction-amount">{formatRupiah(order.total_amount)}</td>
                   <td>{formatDate(order.created_at)}</td>
-                  <td><span className="order-status-pill">{order.status === 'menunggu_konfirmasi_pembatalan' ? 'Menunggu Konfirmasi Pembatalan' : order.status === 'dibayar' ? 'Dibayar' : 'Diproses'}</span></td>
+                  <td><span className={`order-status-pill ${order.status === 'menunggu_konfirmasi_pembatalan' ? 'order-status-cancellation' : ''}`}>{order.status === 'menunggu_konfirmasi_pembatalan' ? 'Menunggu Konfirmasi Pembatalan' : order.status === 'dibayar' ? 'Dibayar' : 'Diproses'}</span></td>
                   <td>
                     <div className="order-row-actions">
                       <button
