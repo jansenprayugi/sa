@@ -11,19 +11,34 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "JSONut menggunakan lokasi untuk menentukan lokasi pengantaran pesanan."
+        "NSLocationWhenInUseUsageDescription": "JSONut menggunakan lokasi untuk menentukan lokasi pengantaran pesanan.",
+        "NSCameraUsageDescription": "JSONut memerlukan akses kamera untuk menggunakan fitur kamera."
       }
     },
     "android": {
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
-        "POST_NOTIFICATIONS"
+        "POST_NOTIFICATIONS",
+        "CAMERA"
       ]
     },
     "plugins": [
-      ["expo-location", { "locationWhenInUsePermission": "Izinkan JSONut mengakses lokasi untuk pengantaran." }],
-      ["expo-notifications"]
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Izinkan JSONut mengakses lokasi untuk pengantaran."
+        }
+      ],
+      [
+        "expo-notifications"
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Izinkan JSONut mengakses kamera perangkat."
+        }
+      ]
     ]
   }
 }
