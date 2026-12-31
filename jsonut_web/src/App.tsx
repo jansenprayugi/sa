@@ -308,7 +308,8 @@ function AdminLayout() {
       Dashboard: '/home',
       Produk: '/produk',
       Stok: '/stok',
-      Transaksi: '/transaksi',\n      Kupon: '/kupon',
+      Transaksi: '/transaksi',
+      Kupon: '/kupon',
     };
 
     navigate(routes[tab]);
@@ -529,7 +530,8 @@ export default function App() {
             <Route path="/dashboard" element={<AdminLayout />} />
             <Route path="/produk" element={<AdminLayout />} />
             <Route path="/stok" element={<AdminLayout />} />
-            <Route path="/transaksi" element={<AdminLayout />} />\n            <Route path="/kupon" element={<AdminLayout />} />
+            <Route path="/transaksi" element={<AdminLayout />} />
+            <Route path="/kupon" element={<AdminLayout />} />
           </Route>
 
           {/* Halaman awal */}
