@@ -85,17 +85,17 @@ export default function CartScreen({
           )}
 
           <Text style={styles.section}>Kupon diskon</Text>
-          {coupons.filter((coupon) => !coupon.is_used).length ? (
+          {coupons.filter((coupon) => !coupon.is_used && !coupon.is_exhausted).length ? (
             <View style={styles.couponList}>
               <Pressable onPress={() => onSelectCoupon(null)} style={[styles.couponOption, !selectedCouponCode && styles.couponSelected]}>
                 <View><Text style={styles.couponTitle}>Tanpa kupon</Text><Text style={styles.couponHint}>Bayar dengan harga normal</Text></View>
                 <Text style={styles.couponCheck}>{!selectedCouponCode ? '✓' : ''}</Text>
               </Pressable>
-              {coupons.filter((coupon) => !coupon.is_used).map((coupon) => (
-                <Pressable key={coupon.id} onPress={() => onSelectCoupon(coupon.code)} style={[styles.couponOption, selectedCouponCode === coupon.code && styles.couponSelected]}>
+              {coupons.filter((coupon) => !coupon.is_used && !coupon.is_exhausted).map((coupon) => (
+                <Pressable key={coupon.id} onPress={() => onSelectCoupon(coupon.code)} style={[styles.couponOption, selectedCouponCode === coupon.code && styles.couponSelected, total < Number(coupon.minimum_order || 0) && styles.couponUnavailable]} disabled={total < Number(coupon.minimum_order || 0)}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.couponTitle}>{coupon.title}</Text>
-                    <Text style={styles.couponHint}>{coupon.code} · {coupon.discount_type === 'percentage' ? coupon.discount_value + '%' : rupiah(coupon.discount_value)} · Min. {rupiah(coupon.minimum_order)}</Text>
+                    <Text style={styles.couponHint}>{coupon.code} · {coupon.discount_type === 'percentage' ? coupon.discount_value + '%' : rupiah(coupon.discount_value)} · Min. {rupiah(coupon.minimum_order)}{total < Number(coupon.minimum_order || 0) ? ' · Belum memenuhi minimum' : ''}</Text>
                   </View>
                   <Text style={styles.couponCheck}>{selectedCouponCode === coupon.code ? '✓' : ''}</Text>
                 </Pressable>
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   pickup: { padding: 14, marginTop: 4, borderRadius: 13, backgroundColor: '#f8e2ed' },
   couponList: { gap: 8 },
   couponOption: { padding: 13, borderRadius: 12, borderWidth: 1, borderColor: '#f1d6e4', backgroundColor: '#fffafd', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  couponSelected: { borderColor: '#c64f8c', backgroundColor: '#fce8f1' },
+  couponUnavailable: { opacity: 0.45 },\n  couponSelected: { borderColor: '#c64f8c', backgroundColor: '#fce8f1' },
   couponTitle: { fontSize: 11, fontWeight: '900', color: '#58384b' },
   couponHint: { fontSize: 9, lineHeight: 14, color: '#987b8c', marginTop: 4 },
   couponCheck: { color: '#c64f8c', fontSize: 16, fontWeight: '900' },
