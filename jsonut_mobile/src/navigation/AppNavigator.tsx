@@ -321,13 +321,13 @@ export default function AppNavigator() {
       await loadOrders();
 
       await notify(
-        'Pembayaran simulasi berhasil',
+        'Pembayaran berhasil',
         'Pesanan ' +
           paymentOrderId +
-          ' telah ditandai dibayar untuk demonstrasi.'
+          ' telah dikonfirmasi dan siap diproses.'
       );
 
-      Alert.alert('Berhasil', 'Pembayaran simulasi berhasil.');
+      Alert.alert('Berhasil', 'Pembayaran berhasil dikonfirmasi.');
     } catch (error: any) {
       Alert.alert(
         'Pembayaran gagal',
