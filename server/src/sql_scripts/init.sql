@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS transactions (
- id TEXT PRIMARY KEY, user_id INTEGER, total_amount REAL NOT NULL, payment_method TEXT,
+ id TEXT PRIMARY KEY, user_id INTEGER, total_amount REAL NOT NULL, payment_method TEXT, coupon_code TEXT, discount_amount REAL NOT NULL DEFAULT 0,
  status TEXT NOT NULL DEFAULT 'diproses', order_type TEXT DEFAULT 'offline',
  created_at DATETIME DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY (user_id) REFERENCES users(id)
 );
