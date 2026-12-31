@@ -7,11 +7,14 @@ import type { Product } from '../types/product';
 import ProductCard from '../components/ProductCard';
 import OrderCard from '../components/OrderCard';
 import type { Order } from '../types/order';
+import type { Coupon } from '../types/coupon';
 
-type Tab = 'home' | 'menu' | 'orders' | 'account';
+type Tab = 'home' | 'menu' | 'orders' | 'account' | 'coupons';
 type Props = ScreenProps<'Home'> & {
   products: Product[];
   orders: Order[];
+  coupons: Coupon[];
+  onCouponsRefresh: () => void;
   cartCount: number;
   onRefresh: () => void;
   onLogout: () => void;
@@ -19,7 +22,7 @@ type Props = ScreenProps<'Home'> & {
   onCancel: (id: string) => void;
 };
 
-export default function HomeScreen({ navigation, products, orders, cartCount, onRefresh, onLogout, onCart, onCancel }: Props) {
+export default function HomeScreen({ navigation, products, orders, coupons, onCouponsRefresh, cartCount, onRefresh, onLogout, onCart, onCancel }: Props) {
   const [tab, setTab] = useState<Tab>('home');
   const [search, setSearch] = useState('');
   const isFocused = useIsFocused();
@@ -114,6 +117,20 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
             {orders.length ? orders.map((order) => <OrderCard key={order.id} order={order} onCancel={() => onCancel(order.id)} />) : <View style={styles.empty}><View style={styles.emptyMark}><Text style={styles.emptyMarkText}>PESANAN</Text></View><Text style={styles.emptyTitle}>Belum ada pesanan</Text><Text style={styles.muted}>Pesananmu akan muncul di sini.</Text></View>}
           </>}
 
+          {tab === 'coupons' && <>
+            <View style={styles.pageIntro}><Text style={styles.eyebrow}>HADIAH UNTUKMU</Text><Text style={styles.pageTitle}>Kupon Saya</Text><Text style={styles.muted}>Gunakan kupon yang tersedia untuk mendapatkan potongan harga saat checkout.</Text></View>
+            <View style={styles.orderRefresh}><Text style={styles.orderCount}>{coupons.filter(c => !c.is_used).length} kupon tersedia</Text><Pressable onPress={onCouponsRefresh}><Text style={styles.seeAll}>Muat ulang</Text></Pressable></View>
+            {coupons.length ? coupons.map((coupon) => (
+              <View key={coupon.id} style={[styles.couponCard, !!coupon.is_used && styles.couponUsed]}>
+                <View style={styles.couponTop}><Text style={styles.couponTag}>{coupon.source === 'welcome' ? 'WELCOME GIFT' : coupon.source === 'loyalty' ? 'LOYALTY REWARD' : 'PROMO JSONUT'}</Text><Text style={styles.couponValue}>{coupon.discount_type === 'percentage' ? coupon.discount_value + '%' : 'Rp ' + Number(coupon.discount_value).toLocaleString('id-ID')}</Text></View>
+                <Text style={styles.couponName}>{coupon.title}</Text>
+                <Text style={styles.couponDescription}>{coupon.description || 'Gunakan kupon ini saat checkout.'}</Text>
+                <View style={styles.couponCodeRow}><Text style={styles.couponCode}>{coupon.code}</Text><Text style={styles.couponStatus}>{coupon.is_used ? 'Sudah digunakan' : 'Tersedia'}</Text></View>
+                <Text style={styles.couponFine}>Min. belanja Rp {Number(coupon.minimum_order).toLocaleString('id-ID')}{coupon.expires_at ? ' · Berlaku hingga ' + new Date(coupon.expires_at).toLocaleDateString('id-ID') : ''}</Text>
+              </View>
+            )) : <View style={styles.empty}><View style={styles.emptyMark}><Text style={styles.emptyMarkText}>REWARD</Text></View><Text style={styles.emptyTitle}>Belum ada kupon</Text><Text style={styles.muted}>Kupon sambutan akan muncul setelah registrasi.</Text></View>}
+          </>}
+
           {tab === 'account' && <>
             <View style={styles.pageIntro}><Text style={styles.eyebrow}>PENGATURAN</Text><Text style={styles.pageTitle}>Akun Saya</Text><Text style={styles.muted}>Kelola akun dan aktivitas pemesananmu.</Text></View>
             <View style={styles.accountCard}>
@@ -121,6 +138,7 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
               <View style={{ flex: 1 }}><Text style={styles.accountName}>Pelanggan JSONut</Text><Text style={styles.muted}>Senang bisa menemanimu hari ini.</Text></View>
             </View>
             <Pressable style={styles.accountRow} onPress={() => setTab('orders')}><Text style={styles.accountIcon}>▤</Text><Text style={styles.accountRowText}>Riwayat pesanan</Text><Text style={styles.arrow}>›</Text></Pressable>
+            <Pressable style={styles.accountRow} onPress={() => { onCouponsRefresh(); setTab('coupons'); }}><Text style={styles.accountIcon}>％</Text><Text style={styles.accountRowText}>Kupon Saya</Text><Text style={styles.arrow}>›</Text></Pressable>
             <Pressable style={styles.accountRow} onPress={onCart}><Text style={styles.accountIcon}>＋</Text><Text style={styles.accountRowText}>Keranjang belanja</Text><Text style={styles.arrow}>›</Text></Pressable>
             <Pressable style={styles.logout} onPress={() => Alert.alert('Keluar akun', 'Yakin ingin keluar dari akun JSONut?', [{ text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: onLogout }])}><Text style={styles.logoutText}>Keluar dari akun</Text></Pressable>
           </>}
@@ -181,6 +199,17 @@ const styles = StyleSheet.create({
   bottomNote: { marginHorizontal: 16, marginTop: 24, padding: 17, borderRadius: 16, backgroundColor: '#f8e2ed' },
   noteTitle: { fontSize: 13, fontWeight: '900', color: '#da5391' },
   noteText: { fontSize: 10, lineHeight: 17, color: '#826c62', marginTop: 5 },
+  couponCard: { marginHorizontal: 17, marginBottom: 12, padding: 16, borderRadius: 16, borderWidth: 1, borderColor: '#f1d6e4', backgroundColor: '#fffafd' },
+  couponUsed: { opacity: 0.55 },
+  couponTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  couponTag: { fontSize: 8, fontWeight: '900', letterSpacing: 1, color: '#c64f8c' },
+  couponValue: { fontSize: 19, fontWeight: '900', color: '#da5391' },
+  couponName: { fontSize: 14, fontWeight: '900', color: '#4c3041', marginTop: 8 },
+  couponDescription: { fontSize: 10, lineHeight: 15, color: '#987b8c', marginTop: 4 },
+  couponCodeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, padding: 10, borderRadius: 9, backgroundColor: '#f8e2ed' },
+  couponCode: { fontSize: 11, fontWeight: '900', letterSpacing: 1, color: '#a83c73' },
+  couponStatus: { fontSize: 9, fontWeight: '900', color: '#8b6579' },
+  couponFine: { fontSize: 9, color: '#987b8c', marginTop: 8 },
   accountCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 10, marginBottom: 16, padding: 16, borderRadius: 17, backgroundColor: '#f8e2ed' },
   accountMark: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#da5391' },
   accountMarkText: { fontSize: 20, fontWeight: '900', color: '#fffafd' },
