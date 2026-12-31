@@ -16,7 +16,7 @@ export default function PaymentScreen({ route, amount, busy, onConfirm, onLater 
       <View style={styles.heading}>
         <Text style={styles.eyebrow}>JSONUT CHECKOUT</Text>
         <Text style={styles.title}>Selesaikan pesananmu</Text>
-        <Text style={styles.muted}>Periksa ringkasan berikut sebelum mengonfirmasi pembayaran.</Text>
+        <Text style={styles.muted}>Periksa kembali rincian pesanan dan total pembayaran.</Text>
       </View>
       <View style={styles.card}>
         <View style={styles.brand}><Text style={styles.brandIcon}>🍩</Text><Text style={styles.brandName}>JSONUT</Text></View>
@@ -24,8 +24,8 @@ export default function PaymentScreen({ route, amount, busy, onConfirm, onLater 
         <Text style={styles.amount}>{rupiah(amount)}</Text>
         <View style={styles.separator} />
         <View style={styles.detailRow}><Text style={styles.detailLabel}>Nomor pesanan</Text><Text style={styles.detailValue}>#{route.params.orderId}</Text></View>
-        <View style={styles.detailRow}><Text style={styles.detailLabel}>Metode</Text><Text style={styles.detailValue}>QR JSONut</Text></View>
-        <View style={styles.note}><Text style={styles.noteTitle}>Konfirmasi pembayaran</Text><Text style={styles.noteText}>Tekan tombol di bawah setelah menyelesaikan pembayaran pada alur pemesanan JSONut. Status pesanan akan diperbarui agar dapat diproses oleh admin.</Text></View>
+        <View style={styles.detailRow}><Text style={styles.detailLabel}>Metode</Text><Text style={styles.detailValue}>Pembayaran</Text></View>
+        <View style={styles.note}><Text style={styles.noteTitle}>Konfirmasi pembayaran</Text><Text style={styles.noteText}>Pastikan rincian pesanan sudah sesuai sebelum melanjutkan. Setelah dikonfirmasi, pesanan akan diteruskan untuk diproses.</Text></View>
         <Pressable style={[styles.primary, busy && styles.disabled]} onPress={onConfirm} disabled={busy}>
           {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Konfirmasi Pembayaran</Text>}
         </Pressable>
