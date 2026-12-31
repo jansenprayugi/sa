@@ -252,7 +252,9 @@ export default function OrderManagement() {
                   ) : null}
                 </>
               )}
-              {selectedOrder.coupon_code ? <div><span>Kupon digunakan</span><strong>{selectedOrder.coupon_code}</strong></div> : null}\n              {Number(selectedOrder.discount_amount || 0) > 0 ? <div><span>Diskon kupon</span><strong>{formatRupiah(Number(selectedOrder.discount_amount || 0))}</strong></div> : null}\n              <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
+              {selectedOrder.coupon_code ? <div><span>Kupon digunakan</span><strong>{selectedOrder.coupon_code}</strong></div> : null}
+              {Number(selectedOrder.discount_amount || 0) > 0 ? <div><span>Diskon kupon</span><strong>{formatRupiah(Number(selectedOrder.discount_amount || 0))}</strong></div> : null}
+              <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
             </div>
             <div className="order-detail-items">
               <h4>Produk yang dipesan</h4>
