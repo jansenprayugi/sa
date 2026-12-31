@@ -20,7 +20,7 @@ export default function PaymentScreen({ route, amount, busy, onConfirm, onLater,
         <Text style={styles.muted}>Periksa kembali rincian pesanan dan total pembayaran.</Text>
       </View>
       <View style={styles.card}>
-        <View style={styles.brand}><Text style={styles.brandIcon}>🍩</Text><Text style={styles.brandName}>JSONUT</Text></View>
+        <View style={styles.brand}><Text style={styles.brandIcon}>J</Text><Text style={styles.brandName}>JSONUT</Text></View>
         <Text style={styles.label}>TOTAL PEMBAYARAN</Text>
         <Text style={styles.amount}>{rupiah(amount)}</Text>
         <View style={styles.separator} />
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   muted: { fontSize: 11, lineHeight: 18, color: '#8b756a', marginTop: 5 },
   card: { padding: 19, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1, borderColor: '#eee1d6' },
   brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginBottom: 22 },
-  brandIcon: { fontSize: 23 },
+  brandIcon: { width: 30, height: 30, lineHeight: 30, textAlign: 'center', borderRadius: 9, overflow: 'hidden', backgroundColor: '#ead7c1', color: '#762d39', fontSize: 18, fontWeight: '900' },
   brandName: { fontSize: 15, fontWeight: '900', letterSpacing: 1.5, color: '#762d39' },
   label: { fontSize: 9, fontWeight: '900', letterSpacing: 1.3, textAlign: 'center', color: '#9a8378' },
   amount: { fontSize: 29, fontWeight: '900', textAlign: 'center', color: '#762d39', marginTop: 7 },
