@@ -1354,6 +1354,24 @@ button:disabled {
   font-size: 12px;
 }
 
+.transaction-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transaction-inline-success {
+  margin: 12px 0;
+  padding: 12px 15px;
+  border: 2px solid #8da98a;
+  border-radius: 10px;
+  background: #edf5e9;
+  color: #355b37;
+  font-size: 13px;
+  font-weight: 800;
+}
+
 
 /* =========================================
    TRANSACTION TABLE
