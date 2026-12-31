@@ -13,6 +13,8 @@ type Order = {
   full_name: string;
   email: string;
   total_amount: number;
+  coupon_code?: string | null;
+  discount_amount?: number;
   status: string;
   transaction_id: string | null;
   order_type?: 'delivery' | 'pickup';
@@ -250,7 +252,7 @@ export default function OrderManagement() {
                   ) : null}
                 </>
               )}
-              <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
+              {selectedOrder.coupon_code ? <div><span>Kupon digunakan</span><strong>{selectedOrder.coupon_code}</strong></div> : null}\n              {Number(selectedOrder.discount_amount || 0) > 0 ? <div><span>Diskon kupon</span><strong>{formatRupiah(Number(selectedOrder.discount_amount || 0))}</strong></div> : null}\n              <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
             </div>
             <div className="order-detail-items">
               <h4>Produk yang dipesan</h4>
