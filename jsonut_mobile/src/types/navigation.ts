@@ -7,6 +7,7 @@ export type RootStackParamList = {
   Detail: { product: Product };
   Cart: undefined;
   Payment: { orderId: string };
+  Camera: undefined;
   Orders: undefined;
 };
 
