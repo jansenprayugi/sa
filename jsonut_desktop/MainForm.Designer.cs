@@ -80,7 +80,7 @@ partial class MainForm
         // MainForm
         // 
         AutoScaleMode = AutoScaleMode.Font;
-        BackColor = Color.FromArgb(248, 241, 232);
+        BackColor = Color.FromArgb(255, 247, 251);
         ClientSize = new Size(1220, 790);
         MinimumSize = new Size(1050, 680);
         StartPosition = FormStartPosition.CenterScreen;
@@ -89,7 +89,7 @@ partial class MainForm
         // 
         // Header
         // 
-        pnlHeader.BackColor = Color.FromArgb(74, 43, 42);
+        pnlHeader.BackColor = Color.FromArgb(190, 70, 124);
         pnlHeader.Dock = DockStyle.Top;
         pnlHeader.Height = 78;
         pnlHeader.Padding = new Padding(22, 12, 22, 10);
@@ -105,12 +105,12 @@ partial class MainForm
         lblAppTitle.AutoSize = true;
         lblAppTitle.Location = new Point(22, 10);
         lblAppTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-        lblAppTitle.ForeColor = Color.FromArgb(255, 248, 239);
+        lblAppTitle.ForeColor = Color.FromArgb(255, 250, 253);
         lblAppTitle.Text = "JSONUT  |  POINT OF SALE";
         lblAppSubtitle.AutoSize = true;
         lblAppSubtitle.Location = new Point(24, 44);
         lblAppSubtitle.Font = new Font("Segoe UI", 8.5F);
-        lblAppSubtitle.ForeColor = Color.FromArgb(226, 205, 188);
+        lblAppSubtitle.ForeColor = Color.FromArgb(255, 232, 243);
         lblAppSubtitle.Text = "Kasir toko • Transaksi langsung";
         lblCashier.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblCashier.AutoSize = true;
@@ -127,7 +127,7 @@ partial class MainForm
         btnRefresh.Location = new Point(1050, 20);
         btnRefresh.Size = new Size(130, 36);
         btnRefresh.Text = "Refresh Produk";
-        StyleButton(btnRefresh, Color.FromArgb(239, 220, 199), Color.FromArgb(74, 43, 42));
+        StyleButton(btnRefresh, Color.FromArgb(252, 226, 239), Color.FromArgb(190, 70, 124));
         // 
         // Main split
         // 
@@ -135,7 +135,7 @@ partial class MainForm
         splitMain.Dock = DockStyle.Fill;
         splitMain.Padding = new Padding(16);
         splitMain.SplitterDistance = 650;
-        splitMain.BackColor = Color.FromArgb(248, 241, 232);
+        splitMain.BackColor = Color.FromArgb(255, 247, 251);
         splitMain.Panel1.Padding = new Padding(0, 14, 8, 14);
         splitMain.Panel2.Padding = new Padding(8, 14, 0, 14);
         Controls.Add(splitMain);
@@ -150,7 +150,7 @@ partial class MainForm
         lblProductsTitle.AutoSize = true;
         lblProductsTitle.Location = new Point(18, 16);
         lblProductsTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        lblProductsTitle.ForeColor = Color.FromArgb(60, 41, 37);
+        lblProductsTitle.ForeColor = Color.FromArgb(76, 48, 65);
         lblProductsTitle.Text = "Daftar Produk";
         pnlProducts.Controls.Add(lblProductsTitle);
         txtSearch.Location = new Point(18, 58);
@@ -162,13 +162,13 @@ partial class MainForm
         btnSearch.Location = new Point(378, 56);
         btnSearch.Size = new Size(88, 34);
         btnSearch.Text = "Cari";
-        StyleButton(btnSearch, Color.FromArgb(239, 220, 199), Color.FromArgb(74, 43, 42));
+        StyleButton(btnSearch, Color.FromArgb(252, 226, 239), Color.FromArgb(190, 70, 124));
         pnlProducts.Controls.Add(btnSearch);
         btnAddToCart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         btnAddToCart.Location = new Point(480, 56);
         btnAddToCart.Size = new Size(145, 34);
         btnAddToCart.Text = "Tambah ke Keranjang";
-        StyleButton(btnAddToCart, Color.FromArgb(113, 52, 59), Color.White);
+        StyleButton(btnAddToCart, Color.FromArgb(218, 83, 145), Color.White);
         pnlProducts.Controls.Add(btnAddToCart);
         dgvProducts.Location = new Point(18, 108);
         dgvProducts.Size = new Size(607, 480);
@@ -185,7 +185,7 @@ partial class MainForm
         lblCartTitle.AutoSize = true;
         lblCartTitle.Location = new Point(18, 16);
         lblCartTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-        lblCartTitle.ForeColor = Color.FromArgb(60, 41, 37);
+        lblCartTitle.ForeColor = Color.FromArgb(76, 48, 65);
         lblCartTitle.Text = "Keranjang";
         pnlCart.Controls.Add(lblCartTitle);
         dgvCart.Location = new Point(18, 58);
@@ -196,28 +196,28 @@ partial class MainForm
         btnDecrease.Location = new Point(18, 412);
         btnDecrease.Size = new Size(44, 34);
         btnDecrease.Text = "−";
-        StyleButton(btnDecrease, Color.FromArgb(239, 220, 199), Color.FromArgb(74, 43, 42));
+        StyleButton(btnDecrease, Color.FromArgb(252, 226, 239), Color.FromArgb(190, 70, 124));
         pnlCart.Controls.Add(btnDecrease);
         btnIncrease.Location = new Point(70, 412);
         btnIncrease.Size = new Size(44, 34);
         btnIncrease.Text = "+";
-        StyleButton(btnIncrease, Color.FromArgb(239, 220, 199), Color.FromArgb(74, 43, 42));
+        StyleButton(btnIncrease, Color.FromArgb(252, 226, 239), Color.FromArgb(190, 70, 124));
         pnlCart.Controls.Add(btnIncrease);
         btnRemove.Location = new Point(124, 412);
         btnRemove.Size = new Size(100, 34);
         btnRemove.Text = "Hapus item";
-        StyleButton(btnRemove, Color.FromArgb(248, 231, 225), Color.FromArgb(152, 70, 80));
+        StyleButton(btnRemove, Color.FromArgb(253, 235, 243), Color.FromArgb(196, 57, 117));
         pnlCart.Controls.Add(btnRemove);
         btnClearCart.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         btnClearCart.Location = new Point(362, 412);
         btnClearCart.Size = new Size(126, 34);
         btnClearCart.Text = "Kosongkan";
-        StyleButton(btnClearCart, Color.FromArgb(239, 220, 199), Color.FromArgb(74, 43, 42));
+        StyleButton(btnClearCart, Color.FromArgb(252, 226, 239), Color.FromArgb(190, 70, 124));
         pnlCart.Controls.Add(btnClearCart);
         lblItemCount.Location = new Point(18, 456);
         lblItemCount.Size = new Size(130, 22);
         lblItemCount.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblItemCount.ForeColor = Color.FromArgb(141, 119, 109);
+        lblItemCount.ForeColor = Color.FromArgb(151, 112, 132);
         lblItemCount.Text = "0 item";
         pnlCart.Controls.Add(lblItemCount);
         var paymentLabel = new Label { Text = "Metode pembayaran", Location = new Point(18, 482), Size = new Size(160, 20), ForeColor = Color.FromArgb(73, 51, 46), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
@@ -227,14 +227,14 @@ partial class MainForm
         cmbPaymentMethod.Location = new Point(18, 506);
         cmbPaymentMethod.Size = new Size(180, 30);
         pnlCart.Controls.Add(cmbPaymentMethod);
-        var totalLabel = new Label { Text = "TOTAL", Location = new Point(224, 482), Size = new Size(100, 20), ForeColor = Color.FromArgb(141, 119, 109), Font = new Font("Segoe UI", 8F, FontStyle.Bold) };
+        var totalLabel = new Label { Text = "TOTAL", Location = new Point(224, 482), Size = new Size(100, 20), ForeColor = Color.FromArgb(151, 112, 132), Font = new Font("Segoe UI", 8F, FontStyle.Bold) };
         pnlCart.Controls.Add(totalLabel);
         lblTotal.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         lblTotal.Location = new Point(220, 502);
         lblTotal.Size = new Size(268, 34);
         lblTotal.TextAlign = ContentAlignment.MiddleRight;
         lblTotal.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
-        lblTotal.ForeColor = Color.FromArgb(113, 52, 59);
+        lblTotal.ForeColor = Color.FromArgb(218, 83, 145);
         lblTotal.Text = "Rp0";
         pnlCart.Controls.Add(lblTotal);
         btnCheckout.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
@@ -242,19 +242,19 @@ partial class MainForm
         btnCheckout.Size = new Size(470, 48);
         btnCheckout.Text = "SELESAIKAN TRANSAKSI";
         btnCheckout.Enabled = false;
-        StyleButton(btnCheckout, Color.FromArgb(113, 52, 59), Color.White);
+        StyleButton(btnCheckout, Color.FromArgb(218, 83, 145), Color.White);
         pnlCart.Controls.Add(btnCheckout);
         // 
         // Footer
         // 
         pnlFooter.Dock = DockStyle.Bottom;
         pnlFooter.Height = 30;
-        pnlFooter.BackColor = Color.FromArgb(239, 220, 199);
+        pnlFooter.BackColor = Color.FromArgb(252, 226, 239);
         pnlFooter.Controls.Add(lblFooter);
         lblFooter.Dock = DockStyle.Fill;
         lblFooter.TextAlign = ContentAlignment.MiddleCenter;
         lblFooter.Font = new Font("Segoe UI", 8F);
-        lblFooter.ForeColor = Color.FromArgb(110, 83, 72);
+        lblFooter.ForeColor = Color.FromArgb(125, 83, 105);
         lblFooter.Text = "JSONut • Sistem Kasir";
         Controls.Add(pnlFooter);
         pnlFooter.BringToFront();
@@ -299,15 +299,15 @@ partial class MainForm
         grid.RowHeadersVisible = false;
         grid.BackgroundColor = Color.White;
         grid.BorderStyle = BorderStyle.None;
-        grid.GridColor = Color.FromArgb(235, 224, 214);
+        grid.GridColor = Color.FromArgb(243, 218, 231);
         grid.EnableHeadersVisualStyles = false;
-        grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(239, 220, 199);
-        grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(74, 43, 42);
+        grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(252, 226, 239);
+        grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(190, 70, 124);
         grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
         grid.DefaultCellStyle.Font = new Font("Segoe UI", 9F);
-        grid.DefaultCellStyle.ForeColor = Color.FromArgb(60, 41, 37);
-        grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(248, 231, 225);
-        grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(74, 43, 42);
+        grid.DefaultCellStyle.ForeColor = Color.FromArgb(76, 48, 65);
+        grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(253, 235, 243);
+        grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(190, 70, 124);
         grid.RowTemplate.Height = 34;
         grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.None;
     }
