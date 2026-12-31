@@ -125,7 +125,7 @@ export default function HomeScreen({ navigation, products, orders, coupons, onCo
                 <View style={styles.couponTop}><Text style={styles.couponTag}>{coupon.source === 'welcome' ? 'WELCOME GIFT' : coupon.source === 'loyalty' ? 'LOYALTY REWARD' : 'PROMO JSONUT'}</Text><Text style={styles.couponValue}>{coupon.discount_type === 'percentage' ? coupon.discount_value + '%' : 'Rp ' + Number(coupon.discount_value).toLocaleString('id-ID')}</Text></View>
                 <Text style={styles.couponName}>{coupon.title}</Text>
                 <Text style={styles.couponDescription}>{coupon.description || 'Gunakan kupon ini saat checkout.'}</Text>
-                <View style={styles.couponCodeRow}><Text style={styles.couponCode}>{coupon.code}</Text><Text style={styles.couponStatus}>{coupon.is_used ? 'Sudah digunakan' : 'Tersedia'}</Text></View>
+                <View style={styles.couponCodeRow}><Text style={styles.couponCode}>{coupon.code}</Text><Text style={styles.couponStatus}>{coupon.is_used ? 'Sudah digunakan' : coupon.is_exhausted ? 'Kuota habis' : 'Tersedia'}</Text></View>
                 <Text style={styles.couponFine}>Min. belanja Rp {Number(coupon.minimum_order).toLocaleString('id-ID')}{coupon.expires_at ? ' · Berlaku hingga ' + new Date(coupon.expires_at).toLocaleDateString('id-ID') : ''}</Text>
               </View>
             )) : <View style={styles.empty}><View style={styles.emptyMark}><Text style={styles.emptyMarkText}>REWARD</Text></View><Text style={styles.emptyTitle}>Belum ada kupon</Text><Text style={styles.muted}>Kupon sambutan akan muncul setelah registrasi.</Text></View>}
