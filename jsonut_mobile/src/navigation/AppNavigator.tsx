@@ -350,7 +350,7 @@ export default function AppNavigator() {
     }
   }
 
-  async function confirmPayment() {
+  async function confirmPayment(navigation: any) {
     if (!paymentOrderId) {
       return;
     }
@@ -374,6 +374,7 @@ export default function AppNavigator() {
           ' telah dikonfirmasi dan siap diproses.'
       );
 
+      navigation.replace('Orders');
       Alert.alert('Berhasil', 'Pembayaran berhasil dikonfirmasi.');
     } catch (error: any) {
       Alert.alert(
@@ -487,14 +488,13 @@ export default function AppNavigator() {
             )}
           </Stack.Screen>
 
-          <Stack.Screen name="Payment" options={{ title: 'Pembayaran' }}>
+          <Stack.Screen name="Payment" options={{ title: 'Pembayaran', headerBackVisible: false, gestureEnabled: false }}>
             {(props) => (
               <PaymentScreen
                 {...props}
                 amount={total}
                 busy={busy}
-                onConfirm={confirmPayment}
-                onLater={() => props.navigation.navigate('Orders')}
+                onConfirm={() => confirmPayment(props.navigation)}
                 onCamera={() => props.navigation.navigate('Camera')}
               />
             )}
