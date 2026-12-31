@@ -26,4 +26,4 @@ export type ActiveTab =
   | 'Dashboard'
   | 'Produk'
   | 'Stok'
-  | 'Transaksi';
+  | 'Transaksi'\n  | 'Kupon';
