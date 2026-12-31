@@ -409,15 +409,15 @@ export default function AppNavigator() {
               <HomeScreen
                 {...props}
                 products={products}
-                loading={busy}
                 cartCount={cart.reduce(
                   (count, line) => count + line.quantity,
                   0
                 )}
-                onRefresh={loadProducts}
+                orders={orders}
+                onRefresh={() => { loadProducts(); loadOrders(); }}
                 onLogout={logout}
                 onCart={() => props.navigation.navigate('Cart')}
-                onOrders={() => props.navigation.navigate('Orders')}
+                onCancel={cancelOrder}
               />
             )}
           </Stack.Screen>
