@@ -48,6 +48,10 @@ const initializeDatabase = async () => {
   if (!transactionColumns.some(c => c.name === 'payment_method')) {
     await dbRun('ALTER TABLE transactions ADD COLUMN payment_method TEXT');
   }
+  const existingTransactionColumns = await dbAll('PRAGMA table_info(transactions)');
+  if (!existingTransactionColumns.some(c => c.name === 'coupon_code')) await dbRun('ALTER TABLE transactions ADD COLUMN coupon_code TEXT');
+  if (!existingTransactionColumns.some(c => c.name === 'discount_amount')) await dbRun('ALTER TABLE transactions ADD COLUMN discount_amount REAL NOT NULL DEFAULT 0');
+
   const orderColumns = await dbAll('PRAGMA table_info(customer_orders)');
   if (!orderColumns.some(c => c.name === 'order_type')) await dbRun("ALTER TABLE customer_orders ADD COLUMN order_type TEXT NOT NULL DEFAULT 'delivery'");
   if (!orderColumns.some(c => c.name === 'pickup_location')) await dbRun('ALTER TABLE customer_orders ADD COLUMN pickup_location TEXT');
