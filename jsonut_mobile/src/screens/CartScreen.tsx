@@ -111,8 +111,8 @@ export default function CartScreen({
             {discount > 0 && <View style={styles.line}><Text style={styles.summaryLabel}>Diskon kupon</Text><Text style={styles.discountValue}>- {rupiah(discount)}</Text></View>}
             <View style={[styles.line, styles.grand]}><Text style={styles.totalLabel}>Total</Text><Text style={styles.price}>{rupiah(Math.max(0, total - discount))}</Text></View>
           </View>
-          <Pressable style={[styles.primary, busy && styles.disabled]} onPress={onCheckout} disabled={busy}>
-            <Text style={styles.primaryText}>{busy ? 'Memproses...' : 'Lanjut ke pembayaran'}</Text>
+          <Pressable style={[styles.primary, (busy || (!!selectedCouponCode && discount <= 0)) && styles.disabled]} onPress={onCheckout} disabled={busy || (!!selectedCouponCode && discount <= 0)}>
+            <Text style={styles.primaryText}>{busy ? 'Memproses...' : !!selectedCouponCode && discount <= 0 ? 'Minimum belanja belum terpenuhi' : 'Lanjut ke pembayaran'}</Text>
           </Pressable>
         </>
       )}
