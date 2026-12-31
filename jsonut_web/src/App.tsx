@@ -31,6 +31,7 @@ import ProductList from './components/ProductList';
 import StockList from './components/StockList';
 import TransactionList from './components/TransactionList';
 import OrderManagement from './components/OrderManagement';
+import CouponManagement from './components/CouponManagement';
 
 const ITEMS_PER_PAGE = 5;
 
@@ -103,7 +104,9 @@ function AdminLayout() {
         ? 'Stok'
         : location.pathname === '/transaksi'
           ? 'Transaksi'
-          : 'Dashboard';
+          : location.pathname === '/kupon'
+            ? 'Kupon'
+            : 'Dashboard';
 
   // Data produk
   const [products, setProducts] = useState<Product[]>([]);
@@ -308,6 +311,7 @@ function AdminLayout() {
       Produk: '/produk',
       Stok: '/stok',
       Transaksi: '/transaksi',
+      Kupon: '/kupon',
     };
 
     navigate(routes[tab]);
@@ -410,6 +414,7 @@ function AdminLayout() {
         {activeTab === 'Transaksi' && (
           <><OrderManagement /><TransactionList /></>
         )}
+        {activeTab === 'Kupon' && <CouponManagement />}
       </div>
 
       {/* Modal tambah/edit produk */}
@@ -529,6 +534,7 @@ export default function App() {
             <Route path="/produk" element={<AdminLayout />} />
             <Route path="/stok" element={<AdminLayout />} />
             <Route path="/transaksi" element={<AdminLayout />} />
+            <Route path="/kupon" element={<AdminLayout />} />
           </Route>
 
           {/* Halaman awal */}
