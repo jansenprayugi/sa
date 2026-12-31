@@ -25,12 +25,6 @@ public sealed class OfflineTransactionResult
     [JsonPropertyName("total_amount")]
     public decimal TotalAmount { get; set; }
 
-    [JsonPropertyName("subtotal")]
-    public decimal Subtotal { get; set; }
-
-    [JsonPropertyName("discount_amount")]
-    public decimal DiscountAmount { get; set; }
-
     [JsonPropertyName("payment_method")]
     public string PaymentMethod { get; set; } = string.Empty;
 
