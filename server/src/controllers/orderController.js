@@ -6,7 +6,11 @@ const response = (res, status, message, data = null) =>
 
 const createOrder = async (req, res) => {
   const items = req.body?.items;
-  const orderType = req.body?.order_type === 'pickup' ? 'pickup' : 'delivery';
+  const requestedOrderType = req.body?.order_type ?? 'delivery';
+  if (!['delivery', 'pickup'].includes(requestedOrderType)) {
+    return response(res, 400, 'Jenis pesanan tidak valid.');
+  }
+  const orderType = requestedOrderType;
   const pickupLocation =
     orderType === 'pickup'
       ? String(req.body?.pickup_location || 'Toko JSONut').trim()
@@ -94,9 +98,6 @@ const createOrder = async (req, res) => {
            VALUES (?, ?, ?, ?, ?, ?)`,
           [id, item.id, item.name, item.quantity, item.price, item.subtotal]
         );
-      }
-      if (coupon) {
-        await dbRun('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?', [coupon.id]);
       }
       await new Promise((resolve, reject) =>
         db.run('COMMIT', (error) => error ? reject(error) : resolve())
@@ -220,6 +221,15 @@ const convertOrder = async (req, res) => {
           }
         )
       );
+      if (order.coupon_code) {
+        const couponUsage = await dbRun(
+          'UPDATE coupons SET used_count = used_count + 1 WHERE code = ? COLLATE NOCASE AND (usage_limit IS NULL OR used_count < usage_limit)',
+          [order.coupon_code]
+        );
+        if (!couponUsage.changes) {
+          throw new Error('Kupon sudah mencapai batas penggunaan dan pesanan tidak dapat diproses.');
+        }
+      }
       await new Promise((resolve, reject) =>
         db.run('COMMIT', (error) => error ? reject(error) : resolve())
       );
