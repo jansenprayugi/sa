@@ -1,0 +1,10 @@
+const express=require('express');
+const router=express.Router();
+const c=require('../controllers/couponController');
+const {authenticateToken,requireRole}=require('../middlewares/authMiddleware');
+router.use(authenticateToken);
+router.get('/',c.listCoupons);
+router.post('/',requireRole('admin'),c.createCoupon);
+router.put('/:id',requireRole('admin'),c.updateCoupon);
+router.delete('/:id',requireRole('admin'),c.deleteCoupon);
+module.exports=router;
