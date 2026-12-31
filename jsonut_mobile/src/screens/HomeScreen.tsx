@@ -1,24 +1,28 @@
 import React, { useMemo, useState } from 'react';
 import { Alert, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useIsFocused } from '@react-navigation/native';
 import type { ScreenProps } from '../types/navigation';
 import type { Product } from '../types/product';
 import ProductCard from '../components/ProductCard';
+import OrderCard from '../components/OrderCard';
+import type { Order } from '../types/order';
 
-type Tab = 'home' | 'menu' | 'account';
+type Tab = 'home' | 'menu' | 'orders' | 'account';
 type Props = ScreenProps<'Home'> & {
   products: Product[];
-  loading: boolean;
+  orders: Order[];
   cartCount: number;
   onRefresh: () => void;
   onLogout: () => void;
   onCart: () => void;
-  onOrders: () => void;
+  onCancel: (id: string) => void;
 };
 
-export default function HomeScreen({ navigation, products, loading, cartCount, onRefresh, onLogout, onCart, onOrders }: Props) {
+export default function HomeScreen({ navigation, products, orders, cartCount, onRefresh, onLogout, onCart, onCancel }: Props) {
   const [tab, setTab] = useState<Tab>('home');
   const [search, setSearch] = useState('');
+  const isFocused = useIsFocused();
   const filteredProducts = useMemo(
     () => products.filter((product) => product.name.toLowerCase().includes(search.trim().toLowerCase())),
     [products, search]
@@ -26,6 +30,7 @@ export default function HomeScreen({ navigation, products, loading, cartCount, o
   const featured = products.slice(0, 2);
 
   React.useEffect(() => {
+    if (!isFocused) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       if (tab !== 'home') {
         setTab('home');
@@ -38,7 +43,7 @@ export default function HomeScreen({ navigation, products, loading, cartCount, o
       return true;
     });
     return () => subscription.remove();
-  }, [tab]);
+  }, [tab, isFocused]);
 
   function openProduct(product: Product) {
     navigation.navigate('Detail', { product });
@@ -103,13 +108,19 @@ export default function HomeScreen({ navigation, products, loading, cartCount, o
             <ProductGrid />
           </>}
 
+          {tab === 'orders' && <>
+            <View style={styles.pageIntro}><Text style={styles.eyebrow}>AKTIVITAS PEMESANAN</Text><Text style={styles.pageTitle}>Pesanan Saya</Text><Text style={styles.muted}>Pantau pesanan dan lihat riwayat pembelianmu.</Text></View>
+            <View style={styles.orderRefresh}><Text style={styles.orderCount}>{orders.length} pesanan</Text><Pressable onPress={onRefresh}><Text style={styles.seeAll}>Muat ulang</Text></Pressable></View>
+            {orders.length ? orders.map((order) => <OrderCard key={order.id} order={order} onCancel={() => onCancel(order.id)} />) : <View style={styles.empty}><Text style={styles.emptyIcon}>🧾</Text><Text style={styles.emptyTitle}>Belum ada pesanan</Text><Text style={styles.muted}>Pesananmu akan muncul di sini.</Text></View>}
+          </>}
+
           {tab === 'account' && <>
             <View style={styles.pageIntro}><Text style={styles.eyebrow}>PENGATURAN</Text><Text style={styles.pageTitle}>Akun Saya</Text><Text style={styles.muted}>Kelola akun dan aktivitas pemesananmu.</Text></View>
             <View style={styles.accountCard}>
               <View style={styles.accountMark}><Text style={styles.accountMarkText}>J</Text></View>
               <View style={{ flex: 1 }}><Text style={styles.accountName}>Pelanggan JSONut</Text><Text style={styles.muted}>Senang bisa menemanimu hari ini.</Text></View>
             </View>
-            <Pressable style={styles.accountRow} onPress={onOrders}><Text style={styles.accountIcon}>▤</Text><Text style={styles.accountRowText}>Riwayat pesanan</Text><Text style={styles.arrow}>›</Text></Pressable>
+            <Pressable style={styles.accountRow} onPress={() => setTab('orders')}><Text style={styles.accountIcon}>▤</Text><Text style={styles.accountRowText}>Riwayat pesanan</Text><Text style={styles.arrow}>›</Text></Pressable>
             <Pressable style={styles.accountRow} onPress={onCart}><Text style={styles.accountIcon}>🛍</Text><Text style={styles.accountRowText}>Keranjang belanja</Text><Text style={styles.arrow}>›</Text></Pressable>
             <Pressable style={styles.logout} onPress={() => Alert.alert('Keluar akun', 'Yakin ingin keluar dari akun JSONut?', [{ text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: onLogout }])}><Text style={styles.logoutText}>Keluar dari akun</Text></Pressable>
           </>}
@@ -119,7 +130,7 @@ export default function HomeScreen({ navigation, products, loading, cartCount, o
         <View style={styles.tabBar}>
           <Pressable onPress={() => setTab('home')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'home' && styles.tabActive]}>⌂</Text><Text style={[styles.tabLabel, tab === 'home' && styles.tabLabelActive]}>Home</Text></Pressable>
           <Pressable onPress={() => setTab('menu')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'menu' && styles.tabActive]}>🍩</Text><Text style={[styles.tabLabel, tab === 'menu' && styles.tabLabelActive]}>Menu</Text></Pressable>
-          <Pressable onPress={onOrders} style={styles.tabItem}><Text style={styles.tabIcon}>▤</Text><Text style={styles.tabLabel}>Pesanan</Text></Pressable>
+          <Pressable onPress={() => setTab('orders')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'orders' && styles.tabActive]}>▤</Text><Text style={[styles.tabLabel, tab === 'orders' && styles.tabLabelActive]}>Pesanan</Text></Pressable>
           <Pressable onPress={() => setTab('account')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'account' && styles.tabActive]}>●</Text><Text style={[styles.tabLabel, tab === 'account' && styles.tabLabelActive]}>Akun</Text></Pressable>
         </View>
       </View>
@@ -156,6 +167,8 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 19, fontWeight: '900', color: '#3c2925', marginTop: 4 },
   seeAll: { fontSize: 10, fontWeight: '900', color: '#984650', paddingBottom: 3 },
   productRow: { flexDirection: 'row', paddingHorizontal: 11 },
+  orderRefresh: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 18, marginBottom: 10 },
+  orderCount: { fontSize: 11, fontWeight: '800', color: '#715b52' },
   pageIntro: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12 },
   pageTitle: { fontSize: 26, fontWeight: '900', color: '#3c2925', marginTop: 5 },
   search: { marginHorizontal: 16, marginTop: 5, marginBottom: 8, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 13, borderWidth: 1, borderColor: '#e6d8ca', backgroundColor: '#fffdf9', color: '#3c2925', fontSize: 12 },
