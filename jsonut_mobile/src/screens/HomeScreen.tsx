@@ -1,178 +1,27 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../types/navigation';
 import type { Product } from '../types/product';
 import ProductCard from '../components/ProductCard';
-
-type Props = ScreenProps<'Home'> & {
-  products: Product[];
-  loading: boolean;
-  cartCount: number;
-  onRefresh: () => void;
-  onAdd: (product: Product) => void;
-  onLogout: () => void;
-  onCart: () => void;
-  onOrders: () => void;
-};
-
-export default function HomeScreen({
-  navigation,
-  products,
-  loading,
-  cartCount,
-  onRefresh,
-  onAdd,
-  onLogout,
-  onCart,
-  onOrders,
-}: Props) {
-  return (
-    <View style={styles.page}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.logo}>JSONut 🍩</Text>
-          <Text style={styles.muted}>Fresh donuts, happy days</Text>
-        </View>
-
-        <Pressable onPress={onLogout}>
-          <Text style={styles.link}>Keluar</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.tabs}>
-        <Pressable style={styles.tab} onPress={onCart}>
-          <Text style={styles.tabText}>Keranjang ({cartCount})</Text>
-        </Pressable>
-
-        <Pressable style={styles.tab} onPress={onOrders}>
-          <Text style={styles.tabText}>Pesanan</Text>
-        </Pressable>
-      </View>
-
-      {loading && products.length === 0 ? (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color="#db2777" />
-        </View>
-      ) : (
-        <FlatList
-          data={products}
-          numColumns={2}
-          keyExtractor={(product) => String(product.id)}
-          contentContainerStyle={styles.grid}
-          refreshing={loading}
-          onRefresh={onRefresh}
-          ListHeaderComponent={
-            <View style={styles.hero}>
-              <Text style={styles.eyebrow}>DIBUAT SEGAR SETIAP HARI</Text>
-              <Text style={styles.heroTitle}>
-                Manisnya hari dimulai dari sini.
-              </Text>
-              <Text style={styles.muted}>
-                Pilih donat favoritmu dan pesan langsung dari JSONut.
-              </Text>
-            </View>
-          }
-          ListEmptyComponent={
-            <Text style={styles.empty}>Belum ada produk tersedia.</Text>
-          }
-          renderItem={({ item }) => (
-            <ProductCard
-              product={item}
-              onPress={() => navigation.navigate('Detail', { product: item })}
-              onAdd={() => onAdd(item)}
-            />
-          )}
-        />
-      )}
-    </View>
-  );
+type Props = ScreenProps<'Home'> & { products:Product[]; loading:boolean; cartCount:number; onRefresh:()=>void; onAdd:(product:Product)=>void; onLogout:()=>void; onCart:()=>void; onOrders:()=>void; };
+export default function HomeScreen({navigation,products,loading,cartCount,onRefresh,onAdd,onLogout,onCart,onOrders}:Props) {
+ const rows:Product[][]=[]; for(let i=0;i<products.length;i+=2) rows.push(products.slice(i,i+2));
+ return <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+  <View style={styles.header}><View style={styles.brandRow}><View style={styles.logoMark}><Text style={styles.logoEmoji}>🍩</Text></View><View><Text style={styles.logo}>JSONUT</Text><Text style={styles.tagline}>A little joy in every bite</Text></View></View><Pressable onPress={onLogout} style={styles.profile}><Text style={styles.profileText}>Keluar</Text></Pressable></View>
+  <View style={styles.welcome}><Text style={styles.welcomeEyebrow}>HELLO, DONUT LOVER!</Text><Text style={styles.welcomeTitle}>Lagi pengin yang manis?</Text><Text style={styles.welcomeText}>Temukan donat favoritmu dan nikmati hari yang lebih menyenangkan.</Text></View>
+  <View style={styles.hero}><View style={styles.heroCopy}><Text style={styles.heroTag}>FRESHLY MADE</Text><Text style={styles.heroTitle}>Donat enak, mood naik!</Text><Text style={styles.heroText}>Pilih, pesan, lalu nikmati kesukaanmu.</Text><Pressable style={styles.heroButton} onPress={onOrders}><Text style={styles.heroButtonText}>Lihat pesanan</Text></Pressable></View><Text style={styles.heroDonut}>🍩</Text><Text style={styles.sparkleOne}>✦</Text><Text style={styles.sparkleTwo}>✧</Text></View>
+  <View style={styles.quickActions}><Pressable style={styles.actionCard} onPress={onCart}><View style={[styles.actionIcon,{backgroundColor:'#fff0c2'}]}><Text style={styles.actionEmoji}>🛍️</Text></View><View style={styles.actionCopy}><Text style={styles.actionTitle}>Keranjang</Text><Text style={styles.actionSub}>{cartCount} item dipilih</Text></View><Text style={styles.arrow}>›</Text></Pressable><Pressable style={styles.actionCard} onPress={onOrders}><View style={[styles.actionIcon,{backgroundColor:'#fce4ec'}]}><Text style={styles.actionEmoji}>🧾</Text></View><View style={styles.actionCopy}><Text style={styles.actionTitle}>Pesanan saya</Text><Text style={styles.actionSub}>Cek status pesanan</Text></View><Text style={styles.arrow}>›</Text></Pressable></View>
+  <View style={styles.promoBanner}><View style={styles.promoBadge}><Text style={styles.promoBadgeText}>SPECIAL FOR YOU</Text></View><Text style={styles.promoTitle}>Punya kode kupon?</Text><Text style={styles.promoText}>Masukkan kupon pilihanmu saat checkout untuk menikmati potongan harga.</Text><Pressable onPress={onCart} style={styles.promoLink}><Text style={styles.promoLinkText}>Belanja sekarang  ›</Text></Pressable><Text style={styles.promoDecor}>🎁</Text></View>
+  <View style={styles.sectionHeader}><View><Text style={styles.sectionEyebrow}>MADE WITH LOVE</Text><Text style={styles.sectionTitle}>Menu pilihan</Text></View><Pressable onPress={onRefresh} disabled={loading}><Text style={styles.seeAll}>{loading?'Memuat...':'Muat ulang'}</Text></Pressable></View>
+  {loading&&products.length===0?<View style={styles.loader}><ActivityIndicator size="large" color="#b51f43"/></View>:products.length===0?<View style={styles.empty}><Text style={styles.emptyEmoji}>🍩</Text><Text style={styles.emptyTitle}>Menu sedang disiapkan</Text><Text style={styles.emptyText}>Coba muat ulang beberapa saat lagi.</Text></View>:rows.map((row,index)=><View key={index} style={styles.productRow}>{row.map(product=><ProductCard key={product.id} product={product} onPress={()=>navigation.navigate('Detail',{product})} onAdd={()=>onAdd(product)}/>)}</View>)}
+  <View style={styles.footer}><Text style={styles.footerLogo}>JSONUT 🍩</Text><Text style={styles.footerText}>Made fresh. Shared with joy.</Text></View>
+ </ScrollView>;
 }
-
-const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    backgroundColor: '#fffbeb',
-    paddingTop: 12,
-  },
-  header: {
-    padding: 17,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  logo: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#db2777',
-  },
-  muted: {
-    fontSize: 12,
-    color: '#555',
-    marginTop: 5,
-  },
-  link: {
-    color: '#9333ea',
-    fontWeight: '900',
-  },
-  tabs: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingBottom: 10,
-  },
-  tab: {
-    flex: 1,
-    padding: 11,
-    backgroundColor: '#fde047',
-    borderWidth: 2,
-    borderColor: '#111',
-    borderRadius: 9,
-    alignItems: 'center',
-  },
-  tabText: {
-    fontSize: 12,
-    fontWeight: '900',
-  },
-  grid: {
-    paddingHorizontal: 9,
-    paddingBottom: 18,
-  },
-  hero: {
-    padding: 17,
-    margin: 4,
-    marginBottom: 12,
-    backgroundColor: '#fbcfe8',
-    borderWidth: 3,
-    borderColor: '#111',
-    borderRadius: 15,
-  },
-  eyebrow: {
-    fontSize: 9,
-    fontWeight: '900',
-    color: '#9d174d',
-    letterSpacing: 1,
-  },
-  heroTitle: {
-    fontSize: 25,
-    fontWeight: '900',
-    marginVertical: 7,
-    color: '#111',
-  },
-  empty: {
-    padding: 30,
-    textAlign: 'center',
-    color: '#666',
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+const styles=StyleSheet.create({
+ page:{flex:1,backgroundColor:'#fffaf2'},content:{paddingBottom:28},header:{paddingHorizontal:19,paddingTop:16,paddingBottom:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},brandRow:{flexDirection:'row',alignItems:'center',gap:10},logoMark:{width:43,height:43,borderRadius:15,backgroundColor:'#f7d8a8',alignItems:'center',justifyContent:'center'},logoEmoji:{fontSize:25},logo:{fontSize:19,fontWeight:'900',letterSpacing:1.3,color:'#702b25'},tagline:{fontSize:10,color:'#96736a',marginTop:2},profile:{paddingHorizontal:12,paddingVertical:8,borderRadius:20,backgroundColor:'#f5eee5'},profileText:{fontSize:11,fontWeight:'800',color:'#79534b'},
+ welcome:{paddingHorizontal:20,paddingTop:9,paddingBottom:17},welcomeEyebrow:{fontSize:9,fontWeight:'900',letterSpacing:1.7,color:'#b51f43'},welcomeTitle:{fontSize:25,fontWeight:'900',color:'#35201c',marginTop:5},welcomeText:{fontSize:12,lineHeight:18,color:'#806c62',marginTop:5},
+ hero:{marginHorizontal:17,minHeight:174,borderRadius:23,backgroundColor:'#6d252c',padding:19,overflow:'hidden',flexDirection:'row',alignItems:'center'},heroCopy:{flex:1,zIndex:1},heroTag:{alignSelf:'flex-start',fontSize:8,fontWeight:'900',letterSpacing:1.4,color:'#702b25',backgroundColor:'#ffe2a8',paddingHorizontal:9,paddingVertical:5,borderRadius:20},heroTitle:{maxWidth:190,fontSize:23,fontWeight:'900',lineHeight:27,color:'#fff7e9',marginTop:11},heroText:{maxWidth:175,fontSize:11,lineHeight:16,color:'#f4d8c8',marginTop:5},heroButton:{alignSelf:'flex-start',paddingHorizontal:13,paddingVertical:9,backgroundColor:'#f5c66b',borderRadius:20,marginTop:13},heroButtonText:{fontSize:10,fontWeight:'900',color:'#4d2520'},heroDonut:{fontSize:92,marginLeft:-5,transform:[{rotate:'-18deg'}]},sparkleOne:{position:'absolute',right:19,top:13,color:'#ffe2a8'},sparkleTwo:{position:'absolute',right:100,bottom:14,color:'#ffe2a8'},
+ quickActions:{flexDirection:'row',gap:10,paddingHorizontal:17,marginTop:15},actionCard:{flex:1,minHeight:69,flexDirection:'row',alignItems:'center',gap:8,padding:10,borderRadius:15,backgroundColor:'#fff',borderWidth:1,borderColor:'#f0e6dc'},actionIcon:{width:35,height:35,borderRadius:12,alignItems:'center',justifyContent:'center'},actionEmoji:{fontSize:18},actionCopy:{flex:1},actionTitle:{fontSize:11,fontWeight:'900',color:'#3b2924'},actionSub:{fontSize:9,color:'#917b70',marginTop:3},arrow:{fontSize:22,color:'#b51f43'},
+ promoBanner:{position:'relative',overflow:'hidden',marginHorizontal:17,marginTop:15,padding:16,borderRadius:17,backgroundColor:'#f8e7d5'},promoBadge:{alignSelf:'flex-start',paddingHorizontal:8,paddingVertical:4,borderRadius:12,backgroundColor:'#fff'},promoBadgeText:{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#a34a36'},promoTitle:{fontSize:17,fontWeight:'900',color:'#502b25',marginTop:8},promoText:{maxWidth:'78%',fontSize:10,lineHeight:15,color:'#805d51',marginTop:4},promoLink:{alignSelf:'flex-start',marginTop:9},promoLinkText:{fontSize:10,fontWeight:'900',color:'#a52d48'},promoDecor:{position:'absolute',right:17,bottom:12,fontSize:47},
+ sectionHeader:{paddingHorizontal:19,marginTop:23,marginBottom:9,flexDirection:'row',justifyContent:'space-between',alignItems:'flex-end'},sectionEyebrow:{fontSize:8,fontWeight:'900',letterSpacing:1.5,color:'#b51f43'},sectionTitle:{fontSize:20,fontWeight:'900',color:'#35201c',marginTop:3},seeAll:{fontSize:10,fontWeight:'900',color:'#a52d48',paddingBottom:3},productRow:{flexDirection:'row',paddingHorizontal:12},loader:{padding:45},empty:{alignItems:'center',padding:35},emptyEmoji:{fontSize:40},emptyTitle:{fontWeight:'900',fontSize:15,color:'#402a25',marginTop:8},emptyText:{fontSize:11,color:'#907d72',marginTop:4},footer:{alignItems:'center',paddingTop:22,paddingBottom:10},footerLogo:{fontSize:12,fontWeight:'900',letterSpacing:1.5,color:'#9c3b43'},footerText:{fontSize:9,color:'#a58f83',marginTop:4}
 });
