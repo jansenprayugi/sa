@@ -17,6 +17,9 @@ type Order = {
   transaction_id: string | null;
   order_type?: 'delivery' | 'pickup';
   pickup_location?: string | null;
+  delivery_address?: string | null;
+  delivery_latitude?: number | null;
+  delivery_longitude?: number | null;
   coupon_code?: string | null;
   discount_amount?: number;
   created_at: string;
@@ -235,7 +238,16 @@ export default function OrderManagement() {
               <div><span>Email</span><strong>{selectedOrder.email}</strong></div>
               <div><span>Tanggal pesanan</span><strong>{formatDate(selectedOrder.created_at)}</strong></div>
               <div><span>Jenis pesanan</span><strong>{selectedOrder.order_type === 'pickup' ? 'Ambil sendiri' : 'Delivery'}</strong></div>
-              {selectedOrder.order_type === 'pickup' ? <div><span>Lokasi pengambilan</span><strong>{selectedOrder.pickup_location || 'Toko JSONut'}</strong></div> : null}
+              {selectedOrder.order_type === 'pickup' ? (
+                <div><span>Lokasi pengambilan</span><strong>{selectedOrder.pickup_location || 'Toko JSONut'}</strong></div>
+              ) : (
+                <>
+                  <div><span>Alamat pengantaran</span><strong>{selectedOrder.delivery_address || 'Alamat belum tersedia pada pesanan lama'}</strong></div>
+                  {selectedOrder.delivery_latitude != null && selectedOrder.delivery_longitude != null ? (
+                    <div><span>Koordinat lokasi</span><strong>{selectedOrder.delivery_latitude}, {selectedOrder.delivery_longitude}</strong></div>
+                  ) : null}
+                </>
+              )}
               {selectedOrder.coupon_code ? <div><span>Kupon</span><strong>{selectedOrder.coupon_code} · Diskon {formatRupiah(selectedOrder.discount_amount || 0)}</strong></div> : null}
               <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
             </div>
