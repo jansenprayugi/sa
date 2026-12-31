@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ScreenProps } from '../types/navigation';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type AuthData = {
   name: string;
@@ -30,7 +31,7 @@ export default function LoginScreen({ onAuth, busy }: Props) {
   };
 
   return (
-    <View style={styles.page}>
+    <SafeAreaView style={styles.page} edges={['top', 'bottom']}>
       <Text style={styles.logo}>🍩 JSONut</Text>
 
       <View style={styles.card}>
@@ -81,7 +82,7 @@ export default function LoginScreen({ onAuth, busy }: Props) {
           </Text>
         </Pressable>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
   },
   muted: {
     fontSize: 12,
-    color: '#555',
+    color: '#8d776d',
     marginTop: 5,
   },
   input: {
