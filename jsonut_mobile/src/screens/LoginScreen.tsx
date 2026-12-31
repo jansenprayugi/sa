@@ -32,7 +32,7 @@ export default function LoginScreen({ onAuth, busy }: Props) {
 
   return (
     <SafeAreaView style={styles.page} edges={['top', 'bottom']}>
-      <Text style={styles.logo}>🍩 JSONut</Text>
+      <Text style={styles.logo}>JSONUT</Text>
 
       <View style={styles.card}>
         <Text style={styles.title}>
@@ -89,37 +89,37 @@ export default function LoginScreen({ onAuth, busy }: Props) {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: '#f8f1e8',
+    backgroundColor: '#fff7fb',
     justifyContent: 'center',
     padding: 22,
   },
   logo: {
     fontSize: 32,
     fontWeight: '900',
-    color: '#71343b',
+    color: '#da5391',
     textAlign: 'center',
     marginBottom: 25,
   },
   card: {
     padding: 22,
     borderWidth: 1,
-    borderColor: '#e7d9cd',
+    borderColor: '#f1d6e4',
     borderRadius: 20,
-    backgroundColor: '#fffdf9',
+    backgroundColor: '#fffafd',
   },
   title: {
     fontSize: 23,
     fontWeight: '900',
-    color: '#3c2925',
+    color: '#4c3041',
   },
   muted: {
     fontSize: 12,
-    color: '#8d776d',
+    color: '#987b8c',
     marginTop: 5,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#e7d9cd',
+    borderColor: '#f1d6e4',
     borderRadius: 11,
     padding: 13,
     marginTop: 14,
@@ -127,9 +127,9 @@ const styles = StyleSheet.create({
   },
   primary: {
     padding: 14,
-    backgroundColor: '#71343b',
+    backgroundColor: '#da5391',
     borderWidth: 0,
-    borderColor: '#71343b',
+    borderColor: '#da5391',
     borderRadius: 12,
     alignItems: 'center',
     marginTop: 14,
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   link: {
-    color: '#984650',
+    color: '#c64f8c',
     fontWeight: '900',
     marginTop: 14,
   },
