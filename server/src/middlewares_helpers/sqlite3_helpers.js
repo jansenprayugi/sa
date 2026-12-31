@@ -51,6 +51,7 @@ const initializeDatabase = async () => {
   const existingTransactionColumns = await dbAll('PRAGMA table_info(transactions)');
   if (!existingTransactionColumns.some(c => c.name === 'coupon_code')) await dbRun('ALTER TABLE transactions ADD COLUMN coupon_code TEXT');
   if (!existingTransactionColumns.some(c => c.name === 'discount_amount')) await dbRun('ALTER TABLE transactions ADD COLUMN discount_amount REAL NOT NULL DEFAULT 0');
+  if (!existingTransactionColumns.some(c => c.name === 'coupon_code')) await dbRun('ALTER TABLE transactions ADD COLUMN coupon_code TEXT');
 
   const orderColumns = await dbAll('PRAGMA table_info(customer_orders)');
   if (!orderColumns.some(c => c.name === 'delivery_address')) await dbRun('ALTER TABLE customer_orders ADD COLUMN delivery_address TEXT');
@@ -62,6 +63,22 @@ const initializeDatabase = async () => {
   if (!orderColumns.some(c => c.name === 'pickup_location')) await dbRun('ALTER TABLE customer_orders ADD COLUMN pickup_location TEXT');
   if (!orderColumns.some(c => c.name === 'coupon_code')) await dbRun('ALTER TABLE customer_orders ADD COLUMN coupon_code TEXT');
   if (!orderColumns.some(c => c.name === 'discount_amount')) await dbRun('ALTER TABLE customer_orders ADD COLUMN discount_amount REAL NOT NULL DEFAULT 0');
+  if (!orderColumns.some(c => c.name === 'coupon_code')) await dbRun('ALTER TABLE customer_orders ADD COLUMN coupon_code TEXT');
+  const couponColumns = await dbAll('PRAGMA table_info(coupons)');
+  if (!couponColumns.some(c => c.name === 'assigned_user_id')) await dbRun('ALTER TABLE coupons ADD COLUMN assigned_user_id INTEGER REFERENCES users(id) ON DELETE CASCADE');
+  if (!couponColumns.some(c => c.name === 'source')) await dbRun("ALTER TABLE coupons ADD COLUMN source TEXT NOT NULL DEFAULT 'promo'");
+  if (!couponColumns.some(c => c.name === 'max_discount')) await dbRun('ALTER TABLE coupons ADD COLUMN max_discount REAL');
+  await dbRun(`CREATE TABLE IF NOT EXISTS coupon_redemptions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    coupon_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    order_id TEXT NOT NULL UNIQUE,
+    discount_amount REAL NOT NULL DEFAULT 0,
+    redeemed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(coupon_id) REFERENCES coupons(id),
+    FOREIGN KEY(user_id) REFERENCES users(id),
+    FOREIGN KEY(order_id) REFERENCES customer_orders(id)
+  )`);
   await dbRun("UPDATE transactions SET status = 'diproses' WHERE status = 'pending' OR status IS NULL");
   console.log('Database berhasil diinisialisasi');
 };
