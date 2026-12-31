@@ -52,6 +52,14 @@ export default function AppNavigator() {
     (sum, line) => sum + Number(line.product.price) * line.quantity,
     0
   );
+  const selectedCoupon = coupons.find(c => c.code === selectedCouponCode && !c.is_used);
+  const selectedDiscount = (() => {
+    if (!selectedCoupon || total < Number(selectedCoupon.minimum_order || 0)) return 0;
+    const raw = selectedCoupon.discount_type === 'percentage'
+      ? total * Number(selectedCoupon.discount_value) / 100
+      : Number(selectedCoupon.discount_value);
+    return Math.min(total, Math.round(selectedCoupon.max_discount == null ? raw : Math.min(raw, Number(selectedCoupon.max_discount))));
+  })();
 
   useEffect(() => {
     const interceptorId = apiClient.interceptors.response.use(
@@ -490,12 +498,7 @@ export default function AppNavigator() {
                 {...props}
                 cart={cart}
                 total={total}
-                discount={(() => {
-                  const coupon = coupons.find(c => c.code === selectedCouponCode && !c.is_used);
-                  if (!coupon || total < Number(coupon.minimum_order || 0)) return 0;
-                  const raw = coupon.discount_type === 'percentage' ? total * Number(coupon.discount_value) / 100 : Number(coupon.discount_value);
-                  return Math.min(total, Math.round(coupon.max_discount == null ? raw : Math.min(raw, Number(coupon.max_discount))));
-                })()}
+                discount={selectedDiscount}
                 coupons={coupons}
                 selectedCouponCode={selectedCouponCode}
                 onSelectCoupon={setSelectedCouponCode}
@@ -519,7 +522,7 @@ export default function AppNavigator() {
             {(props) => (
               <PaymentScreen
                 {...props}
-                amount={total}
+                amount={Math.max(0, total - selectedDiscount)}
                 busy={busy}
                 onConfirm={() => confirmPayment(props.navigation)}
                 onCamera={() => props.navigation.navigate('Camera')}
