@@ -1,5 +1,6 @@
 const {db,dbGet,dbAll,dbRun}=require('../config/database');
 const response=(res,status,message,data=null)=>res.status(status).json({success:status<400,message,data});
+const { calculateCoupon } = require('./couponController');
 const createOrder=async(req,res)=>{
  const items=req.body?.items;
  if(!Array.isArray(items)||!items.length)return response(res,400,'Pesanan harus memiliki minimal satu produk.');
@@ -8,10 +9,13 @@ const createOrder=async(req,res)=>{
  try{
   const orderItems=[];let total=0;
   for(const [pid,qty] of quantities){const p=await dbGet('SELECT id,name,price,stock FROM products WHERE id=?',[pid]);if(!p)return response(res,404,`Produk ID ${pid} tidak ditemukan.`);if(Number(p.stock)<qty)return response(res,409,`Stok ${p.name} tidak mencukupi.`);const subtotal=Number(p.price)*qty;total+=subtotal;orderItems.push({...p,quantity:qty,subtotal});}
+  const { coupon, discount } = await calculateCoupon(req.body?.coupon_code, total);
+  const finalTotal = Math.max(0, total - discount);
   const id='ORD-'+Date.now()+'-'+Math.random().toString(36).slice(2,7).toUpperCase();
-  await dbRun("INSERT INTO customer_orders(id,user_id,total_amount,status) VALUES(?,?,?,'menunggu_pembayaran')",[id,req.user.id,total]);
+  await dbRun("INSERT INTO customer_orders(id,user_id,total_amount,status,order_type,pickup_location,coupon_code,discount_amount) VALUES(?,?,?,'menunggu_pembayaran',?,?,?,?)",[id,req.user.id,finalTotal,orderType,pickupLocation,coupon?.code || null,discount]);
+  if (coupon) await dbRun('UPDATE coupons SET used_count=used_count+1 WHERE id=?',[coupon.id]);
   for(const item of orderItems)await dbRun('INSERT INTO customer_order_items(order_id,product_id,product_name,quantity,price_at_time,subtotal) VALUES(?,?,?,?,?,?)',[id,item.id,item.name,item.quantity,item.price,item.subtotal]);
-  return response(res,201,'Pesanan berhasil dikirim.',{id,total_amount:total,status:'menunggu_pembayaran',items:orderItems});
+  return response(res,201,'Pesanan berhasil dikirim.',{id,total_amount:finalTotal,subtotal:total,discount_amount:discount,coupon_code:coupon?.code || null,order_type:orderType,pickup_location:pickupLocation,status:'menunggu_pembayaran',items:orderItems});
  }catch(e){console.error(e);return response(res,500,'Gagal membuat pesanan.');}
 };
 const getOrders=async(req,res)=>{try{const rows=await dbAll(`SELECT o.*,u.full_name,u.email FROM customer_orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC`);for(const o of rows)o.items=await dbAll('SELECT * FROM customer_order_items WHERE order_id=?',[o.id]);return response(res,200,'Daftar pesanan',rows);}catch(e){console.error(e);return response(res,500,'Gagal mengambil pesanan.');}};
