@@ -36,6 +36,8 @@ export default function AppNavigator() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [address, setAddress] = useState('');
+  const [recipientName, setRecipientName] = useState('');
+  const [recipientPhone, setRecipientPhone] = useState('');
   const [coords, setCoords] = useState<{
     latitude: number;
     longitude: number;
@@ -299,6 +301,11 @@ export default function AppNavigator() {
       return;
     }
 
+    if (orderType === 'delivery' && (!recipientName.trim() || !/^\\+?[0-9]{9,15}$/.test(recipientPhone.replace(/[\\s-]/g, '')) || !address.trim())) {
+      Alert.alert('Data pengantaran belum lengkap', 'Isi nama penerima, nomor WhatsApp yang valid, dan alamat lengkap sebelum melanjutkan.');
+      return;
+    }
+
     setBusy(true);
 
     try {
@@ -311,7 +318,9 @@ export default function AppNavigator() {
         pickup_location: orderType === 'pickup' ? 'Toko JSONut' : null,
         delivery_latitude: orderType === 'delivery' ? coords?.latitude ?? null : null,
         delivery_longitude: orderType === 'delivery' ? coords?.longitude ?? null : null,
-        delivery_address: orderType === 'delivery' ? address || null : null,
+        recipient_name: orderType === 'delivery' ? recipientName.trim() : null,
+        recipient_phone: orderType === 'delivery' ? recipientPhone.trim() : null,
+        delivery_address: orderType === 'delivery' ? address.trim() : null,
       });
 
       const orderId = response.data?.data?.id;
@@ -454,6 +463,11 @@ export default function AppNavigator() {
                 cart={cart}
                 total={total}
                 address={address}
+                recipientName={recipientName}
+                recipientPhone={recipientPhone}
+                onAddressChange={setAddress}
+                onRecipientNameChange={setRecipientName}
+                onRecipientPhoneChange={setRecipientPhone}
                 busy={busy}
                 orderType={orderType}
                 onOrderType={setOrderType}
