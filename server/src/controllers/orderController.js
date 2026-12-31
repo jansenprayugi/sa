@@ -1,4 +1,5 @@
 const { db, dbGet, dbAll, dbRun } = require('../config/database');
+const { validateCoupon, redeemCoupon } = require('./couponController');
 
 const response = (res, status, message, data = null) =>
   res.status(status).json({ success: status < 400, message, data });
@@ -72,7 +73,9 @@ const createOrder = async (req, res) => {
       orderItems.push({ ...product, quantity, subtotal: lineTotal });
     }
 
-    const totalAmount = subtotal;
+    const couponCode = String(req.body?.coupon_code || '').trim().toUpperCase() || null;
+    const { discount } = await validateCoupon(req.user.id, couponCode, subtotal);
+    const totalAmount = Math.max(0, subtotal - discount);
     const id = 'ORD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
 
     await new Promise((resolve, reject) =>
@@ -82,11 +85,11 @@ const createOrder = async (req, res) => {
       await dbRun(
         `INSERT INTO customer_orders
           (id, user_id, total_amount, status, order_type, pickup_location,
-           recipient_name, recipient_phone, delivery_address, delivery_latitude, delivery_longitude)
-         VALUES (?, ?, ?, 'menunggu_pembayaran', ?, ?, ?, ?, ?, ?, ?)`,
+           recipient_name, recipient_phone, delivery_address, delivery_latitude, delivery_longitude, coupon_code, discount_amount)
+         VALUES (?, ?, ?, 'menunggu_pembayaran', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id, req.user.id, totalAmount, orderType, pickupLocation,
-          recipientName, recipientPhone, deliveryAddress, latitude, longitude,
+          recipientName, recipientPhone, deliveryAddress, latitude, longitude, couponCode, discount,
         ]
       );
       for (const item of orderItems) {
@@ -109,6 +112,8 @@ const createOrder = async (req, res) => {
       id,
       total_amount: totalAmount,
       subtotal,
+      coupon_code: couponCode,
+      discount_amount: discount,
       order_type: orderType,
       pickup_location: pickupLocation,
       recipient_name: recipientName,
@@ -238,13 +243,28 @@ const convertOrder = async (req, res) => {
 
 const markOrderPaid = async (req, res) => {
   try {
-    const result = await dbRun(
-      "UPDATE customer_orders SET status = 'dibayar', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ? AND status = 'menunggu_pembayaran' AND transaction_id IS NULL",
-      [req.params.id, req.user.id]
-    );
-    return result.changes
-      ? response(res, 200, 'Konfirmasi pembayaran berhasil.', { status: 'dibayar' })
-      : response(res, 409, 'Pesanan tidak ditemukan atau tidak menunggu pembayaran.');
+    await new Promise((resolve, reject) => db.run('BEGIN IMMEDIATE', error => error ? reject(error) : resolve()));
+    try {
+      const order = await dbGet(
+        "SELECT * FROM customer_orders WHERE id = ? AND user_id = ? AND status = 'menunggu_pembayaran' AND transaction_id IS NULL",
+        [req.params.id, req.user.id]
+      );
+      if (!order) throw new Error('Pesanan tidak ditemukan atau tidak menunggu pembayaran.');
+      if (order.coupon_code) {
+        await redeemCoupon(req.user.id, order.coupon_code, order.id, Number(order.discount_amount || 0));
+      }
+      const result = await dbRun(
+        "UPDATE customer_orders SET status = 'dibayar', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ? AND status = 'menunggu_pembayaran' AND transaction_id IS NULL",
+        [req.params.id, req.user.id]
+      );
+      if (!result.changes) throw new Error('Pesanan sudah berubah atau telah dikonfirmasi.');
+      await new Promise((resolve, reject) => db.run('COMMIT', error => error ? reject(error) : resolve()));
+      return response(res, 200, 'Konfirmasi pembayaran berhasil.', { status: 'dibayar' });
+    } catch (error) {
+      await new Promise(resolve => db.run('ROLLBACK', () => resolve()));
+      if (error.message?.includes('UNIQUE constraint failed')) return response(res, 409, 'Kupon sudah digunakan pada pesanan lain.');
+      return response(res, 409, error.message || 'Pesanan tidak dapat dikonfirmasi.');
+    }
   } catch (error) {
     console.error('[markOrderPaid]', error);
     return response(res, 500, 'Gagal memperbarui konfirmasi pembayaran.');
