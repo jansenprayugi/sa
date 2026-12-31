@@ -16,7 +16,6 @@ const userRoutes = require('./src/routes/userRoutes');
 const transactionRoutes = require('./src/routes/transactionRoutes');
 const transactionDetailRoutes = require('./src/routes/transactionDetailRoutes');
 const orderRoutes = require('./src/routes/orderRoutes');
-const couponRoutes = require('./src/routes/couponRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -80,7 +79,6 @@ app.use('/api/products', productRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/transaction-details', transactionDetailRoutes);
 app.use('/api/orders', orderRoutes);
-app.use('/api/coupons', couponRoutes);
 
 /* ==========================================
  * 404: ENDPOINT TIDAK DITEMUKAN
