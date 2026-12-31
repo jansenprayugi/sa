@@ -15,6 +15,7 @@ export default function Sidebar({
     'Produk',
     'Stok',
     'Transaksi',
+    'Kupon',
   ];
 
   return (
