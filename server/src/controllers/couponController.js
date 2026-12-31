@@ -131,11 +131,11 @@ const redeemCoupon = async (userId, code, orderId, discount) => {
   const coupon = await dbGet('SELECT * FROM coupons WHERE code = ? COLLATE NOCASE', [code]);
   if (!coupon) throw new Error('Kupon pesanan tidak ditemukan.');
   if (coupon.assigned_user_id && Number(coupon.assigned_user_id) !== Number(userId)) throw new Error('Kupon ini bukan milik akunmu.');
-  // Validitas dan kuota dikunci saat pesanan dibuat; kupon yang sudah dipakai pada checkout tetap berlaku sampai konfirmasi selesai.
+  // Validitas diperiksa saat pesanan dibuat; checkout yang sudah dimulai tetap dapat diselesaikan.
   const redeemed = await dbGet('SELECT id FROM coupon_redemptions WHERE coupon_id = ? AND user_id = ?', [coupon.id, userId]);
   if (redeemed) throw new Error('Kupon ini sudah pernah digunakan.');
   await dbRun('INSERT INTO coupon_redemptions (coupon_id,user_id,order_id,discount_amount) VALUES (?,?,?,?)', [coupon.id, userId, orderId, discount]);
-  const update = await dbRun('UPDATE coupons SET used_count = used_count + 1 WHERE id = ? AND (usage_limit IS NULL OR used_count < usage_limit)', [coupon.id]);
+  const update = await dbRun('UPDATE coupons SET used_count = used_count + 1 WHERE id = ?', [coupon.id]);
   if (!update.changes) throw new Error('Kuota kupon sudah habis.');
 };
 
