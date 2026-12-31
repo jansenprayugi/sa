@@ -31,7 +31,7 @@ const createOrder = async (req, res) => {
   if (!Array.isArray(items) || !items.length) {
     return response(res, 400, 'Pesanan harus memiliki minimal satu produk.');
   }
-  if (orderType === 'delivery' && (!recipientName || !/^\\+?[0-9]{9,15}$/.test(recipientPhone.replace(/[\\s-]/g, '')) || !deliveryAddress)) {
+  if (orderType === 'delivery' && (!recipientName || !/^\+?[0-9]{9,15}$/.test(recipientPhone.replace(/[\s-]/g, '')) || !deliveryAddress)) {
     return response(res, 400, 'Nama penerima, nomor WhatsApp yang valid, dan alamat pengantaran wajib diisi.');
   }
   if (
