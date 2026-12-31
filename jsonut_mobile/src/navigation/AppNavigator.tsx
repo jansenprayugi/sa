@@ -465,7 +465,7 @@ export default function AppNavigator() {
                 address={address}
                 recipientName={recipientName}
                 recipientPhone={recipientPhone}
-                onAddressChange={setAddress}
+                onAddressChange={(value) => { setAddress(value); setCoords(null); }}
                 onRecipientNameChange={setRecipientName}
                 onRecipientPhoneChange={setRecipientPhone}
                 busy={busy}
