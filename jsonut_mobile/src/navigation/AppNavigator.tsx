@@ -32,6 +32,7 @@ export default function AppNavigator() {
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
+  const [coupons, setCoupons] = useState<any[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [address, setAddress] = useState('');
@@ -61,6 +62,7 @@ export default function AppNavigator() {
     if (token) {
       loadProducts();
       loadOrders();
+      loadCoupons();
     }
   }, [token]);
 
@@ -140,6 +142,15 @@ export default function AppNavigator() {
         'Katalog',
         error.response?.data?.message || 'Gagal memuat produk'
       );
+    }
+  }
+
+  async function loadCoupons() {
+    try {
+      const response = await apiClient.get('/api/coupons');
+      setCoupons(response.data?.data || []);
+    } catch {
+      setCoupons([]);
     }
   }
 
@@ -385,6 +396,7 @@ export default function AppNavigator() {
               <HomeScreen
                 {...props}
                 products={products}
+                coupons={coupons}
                 loading={busy}
                 cartCount={cart.reduce(
                   (count, line) => count + line.quantity,
