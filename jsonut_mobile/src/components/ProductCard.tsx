@@ -29,15 +29,15 @@ export default function ProductCard({ product, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1, minWidth: 0, margin: 5, overflow: 'hidden', borderRadius: 17, backgroundColor: '#fffdf9', borderWidth: 1, borderColor: '#e7d9cd' },
-  image: { height: 125, width: '100%', backgroundColor: '#ead7c1' },
-  placeholder: { height: 125, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ead7c1' },
-  placeholderText: { fontSize: 9, fontWeight: '900', letterSpacing: 1.5, color: '#9b705d' },
+  card: { flex: 1, minWidth: 0, margin: 5, overflow: 'hidden', borderRadius: 17, backgroundColor: '#fffafd', borderWidth: 1, borderColor: '#f1d6e4' },
+  image: { height: 125, width: '100%', backgroundColor: '#f8dce9' },
+  placeholder: { height: 125, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8dce9' },
+  placeholderText: { fontSize: 9, fontWeight: '900', letterSpacing: 1.5, color: '#b77a9a' },
   info: { padding: 11 },
-  name: { minHeight: 34, fontSize: 12, fontWeight: '900', color: '#3c2925' },
-  price: { fontSize: 14, fontWeight: '900', color: '#984650', marginTop: 5 },
+  name: { minHeight: 34, fontSize: 12, fontWeight: '900', color: '#4c3041' },
+  price: { fontSize: 14, fontWeight: '900', color: '#c64f8c', marginTop: 5 },
   bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 9, gap: 4 },
-  stock: { fontSize: 9, color: '#8d776d' },
-  detailButton: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 12, backgroundColor: '#f1e3df' },
-  detailText: { fontSize: 9, fontWeight: '900', color: '#984650' },
+  stock: { fontSize: 9, color: '#987b8c' },
+  detailButton: { paddingHorizontal: 9, paddingVertical: 6, borderRadius: 12, backgroundColor: '#f9dfeb' },
+  detailText: { fontSize: 9, fontWeight: '900', color: '#c64f8c' },
 });
