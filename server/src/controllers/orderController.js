@@ -185,9 +185,9 @@ const convertOrder = async (req, res) => {
       await new Promise((resolve, reject) =>
         db.run(
           `INSERT INTO transactions
-            (id, user_id, total_amount, payment_method, status, order_type)
-           VALUES (?, ?, ?, 'konfirmasi_internal', 'diproses', 'online')`,
-          [transactionId, order.user_id, order.total_amount],
+            (id, user_id, total_amount, payment_method, status, order_type, coupon_code, discount_amount)
+           VALUES (?, ?, ?, 'konfirmasi_internal', 'diproses', 'online', ?, ?)`,
+          [transactionId, order.user_id, order.total_amount, order.coupon_code || null, order.discount_amount || 0],
           (error) => error ? reject(error) : resolve()
         )
       );
