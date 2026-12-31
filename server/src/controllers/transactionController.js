@@ -1,6 +1,7 @@
 
 const transactionModel = require('../models/transactionModel');
 const { dbRun } = require('../config/database');
+const { issueLoyaltyIfEligible } = require('./couponController');
 
 /* ==========================================
  * HELPER: Standard response
@@ -474,6 +475,9 @@ const updateTransaction = async (req, res) => {
         "UPDATE customer_orders SET status = 'selesai', updated_at = CURRENT_TIMESTAMP WHERE transaction_id = ?",
         [id]
       );
+      if (existing.status !== 'selesai' && existing.user_id) {
+        await issueLoyaltyIfEligible(existing.user_id);
+      }
     }
 
     return success(
