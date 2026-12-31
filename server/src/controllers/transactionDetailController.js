@@ -1,5 +1,11 @@
 
 const transactionDetailModel = require('../models/transactionDetailModel');
+const { dbGet } = require('../config/database');
+
+const isOnlineTransaction = async (transactionId) => {
+  const transaction = await dbGet('SELECT order_type FROM transactions WHERE id = ?', [transactionId]);
+  return transaction?.order_type === 'online';
+};
 
 /* ==========================================
  * HELPER: Standard response
@@ -150,6 +156,10 @@ const createTransactionDetail = async (req, res) => {
       return fail(res, 400, 'Harga produk tidak valid');
     }
 
+    if (await isOnlineTransaction(transaction_id.trim())) {
+      return fail(res, 409, 'Detail transaksi online dikelola melalui pesanan pelanggan dan tidak dapat diubah secara manual.');
+    }
+
     const normalizedQuantity = Number(quantity);
     const normalizedPrice = Number(price_at_time);
     const subtotal = normalizedQuantity * normalizedPrice;
@@ -229,6 +239,12 @@ const updateTransactionDetail = async (req, res) => {
       return fail(res, 400, 'Harga produk tidak valid');
     }
 
+    const existingDetail = await transactionDetailModel.findTransactionDetailById(req.params.id);
+    if (!existingDetail) return fail(res, 404, 'Detail pesanan tidak ditemukan');
+    if (await isOnlineTransaction(existingDetail.transaction_id)) {
+      return fail(res, 409, 'Detail transaksi online tidak dapat diubah secara manual.');
+    }
+
     const updateData = {};
 
     if (quantity !== undefined) {
@@ -267,6 +283,12 @@ const updateTransactionDetail = async (req, res) => {
 
 const deleteTransactionDetail = async (req, res) => {
   try {
+    const existingDetail = await transactionDetailModel.findTransactionDetailById(req.params.id);
+    if (!existingDetail) return fail(res, 404, 'Detail pesanan tidak ditemukan');
+    if (await isOnlineTransaction(existingDetail.transaction_id)) {
+      return fail(res, 409, 'Detail transaksi online tidak dapat dihapus secara manual.');
+    }
+
     const deleted =
       await transactionDetailModel.deleteTransactionDetail(
         req.params.id
