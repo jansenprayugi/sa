@@ -444,7 +444,7 @@ export default function AppNavigator() {
             {(props) => (
               <PaymentScreen
                 {...props}
-                amount={total}
+                amount={Math.max(0, total - discount)}
                 busy={busy}
                 onConfirm={confirmPayment}
                 onLater={() => props.navigation.navigate('Orders')}
