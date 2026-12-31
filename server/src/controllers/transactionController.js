@@ -1,5 +1,6 @@
 
 const transactionModel = require('../models/transactionModel');
+const { dbRun } = require('../config/database');
 
 /* ==========================================
  * HELPER: Standard response
@@ -465,6 +466,13 @@ const updateTransaction = async (req, res) => {
         res,
         404,
         'Pesanan tidak ditemukan'
+      );
+    }
+
+    if (existing.order_type === 'online' && status === 'selesai') {
+      await dbRun(
+        "UPDATE customer_orders SET status = 'selesai', updated_at = CURRENT_TIMESTAMP WHERE transaction_id = ?",
+        [id]
       );
     }
 
