@@ -60,6 +60,9 @@ export default function TransactionList() {
     useState<TransactionDetail[]>([]);
   const [isLoadingDetail, setIsLoadingDetail] = useState(false);
   const [detailError, setDetailError] = useState('');
+  const [updatingId, setUpdatingId] = useState('');
+  const [actionMessage, setActionMessage] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const getTransactions = useCallback(async () => {
     setIsLoading(true);
@@ -100,6 +103,25 @@ export default function TransactionList() {
   useEffect(() => {
     getTransactions();
   }, [getTransactions]);
+
+  const completeOnlineTransaction = async (transaction: Transaction) => {
+    if (updatingId || transaction.order_type !== 'online' || transaction.status !== 'diproses') return;
+    setUpdatingId(transaction.id);
+    setActionMessage('');
+    setActionError('');
+    try {
+      const response = await axiosClient.put(
+        `/api/transactions/${encodeURIComponent(transaction.id)}`,
+        { status: 'selesai' }
+      );
+      setActionMessage(response.data?.message || 'Pesanan online ditandai selesai.');
+      await getTransactions();
+    } catch (error: unknown) {
+      setActionError(getErrorMessage(error, 'Gagal menyelesaikan pesanan online.'));
+    } finally {
+      setUpdatingId('');
+    }
+  };
 
   const getTransactionDetails = async (transaction: Transaction) => {
     setSelectedTransaction(transaction);
@@ -307,6 +329,9 @@ export default function TransactionList() {
         </button>
       </div>
 
+      {actionError && <div className="transaction-inline-error" role="alert">{actionError}</div>}
+      {actionMessage && <div className="transaction-inline-success" role="status">{actionMessage}</div>}
+
       <div className="transaction-table-wrapper">
         <table className="transaction-table">
           <thead>
@@ -316,6 +341,7 @@ export default function TransactionList() {
               <th>Total</th>
               <th>Pembayaran</th>
               <th>Jenis Pesanan</th>
+              <th>Status</th>
               <th>Aksi</th>
             </tr>
           </thead>
@@ -340,7 +366,10 @@ export default function TransactionList() {
                       : transaction.order_type}
                   </td>
 
+                  <td>{transaction.status === 'selesai' ? 'Selesai' : transaction.status === 'diproses' ? 'Diproses' : transaction.status}</td>
+
                   <td>
+                    <div className="transaction-row-actions">
                     <button
                       type="button"
                       onClick={() => getTransactionDetails(transaction)}
@@ -352,12 +381,23 @@ export default function TransactionList() {
                         ? 'Memuat...'
                         : 'Detail'}
                     </button>
+                    {transaction.order_type === 'online' && transaction.status === 'diproses' ? (
+                      <button
+                        type="button"
+                        className="transaction-button transaction-button-detail"
+                        disabled={!!updatingId}
+                        onClick={() => void completeOnlineTransaction(transaction)}
+                      >
+                        {updatingId === transaction.id ? 'Memproses...' : 'Selesaikan'}
+                      </button>
+                    ) : null}
+                    </div>
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="transaction-empty">
+                <td colSpan={7} className="transaction-empty">
                   <div className="transaction-empty-state">
                     <strong>
                       {transactions.length === 0
