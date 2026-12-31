@@ -31,6 +31,7 @@ import ProductList from './components/ProductList';
 import StockList from './components/StockList';
 import TransactionList from './components/TransactionList';
 import OrderManagement from './components/OrderManagement';
+import CouponManagement from './components/CouponManagement';
 
 const ITEMS_PER_PAGE = 5;
 
@@ -307,7 +308,7 @@ function AdminLayout() {
       Dashboard: '/home',
       Produk: '/produk',
       Stok: '/stok',
-      Transaksi: '/transaksi',
+      Transaksi: '/transaksi',\n      Kupon: '/kupon',
     };
 
     navigate(routes[tab]);
@@ -528,7 +529,7 @@ export default function App() {
             <Route path="/dashboard" element={<AdminLayout />} />
             <Route path="/produk" element={<AdminLayout />} />
             <Route path="/stok" element={<AdminLayout />} />
-            <Route path="/transaksi" element={<AdminLayout />} />
+            <Route path="/transaksi" element={<AdminLayout />} />\n            <Route path="/kupon" element={<AdminLayout />} />
           </Route>
 
           {/* Halaman awal */}
