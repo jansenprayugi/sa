@@ -1,37 +1,7 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { ScreenProps } from '../types/navigation';
 import { rupiah } from '../utils/currency';
-
-const qr = Array.from({ length: 25 }, (_, row) =>
-  Array.from({ length: 25 }, (_, column) => {
-    const finderPositions = [[0, 0], [0, 18], [18, 0]];
-
-    for (const [top, left] of finderPositions) {
-      const y = row - top;
-      const x = column - left;
-
-      if (y >= 0 && y < 7 && x >= 0 && x < 7) {
-        return (
-          y === 0 ||
-          y === 6 ||
-          x === 0 ||
-          x === 6 ||
-          (y >= 2 && y <= 4 && x >= 2 && x <= 4)
-        );
-      }
-    }
-
-    return ((row * 13 + column * 7 + row * column) % 11) < 5;
-  })
-);
 
 type Props = ScreenProps<'Payment'> & {
   amount: number;
@@ -40,163 +10,54 @@ type Props = ScreenProps<'Payment'> & {
   onLater: () => void;
 };
 
-export default function PaymentScreen({
-  route,
-  amount,
-  busy,
-  onConfirm,
-  onLater,
-}: Props) {
+export default function PaymentScreen({ route, amount, busy, onConfirm, onLater }: Props) {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Pembayaran</Text>
-      <Text style={styles.muted}>Pesanan {route.params.orderId}</Text>
-
+      <View style={styles.heading}>
+        <Text style={styles.eyebrow}>JSONUT CHECKOUT</Text>
+        <Text style={styles.title}>Selesaikan pesananmu</Text>
+        <Text style={styles.muted}>Periksa ringkasan berikut sebelum mengonfirmasi pembayaran.</Text>
+      </View>
       <View style={styles.card}>
-        <Text style={styles.qris}>QRIS</Text>
+        <View style={styles.brand}><Text style={styles.brandIcon}>🍩</Text><Text style={styles.brandName}>JSONUT</Text></View>
+        <Text style={styles.label}>TOTAL PEMBAYARAN</Text>
         <Text style={styles.amount}>{rupiah(amount)}</Text>
-        <Text style={styles.muted}>
-          Tampilan QRIS simulasi untuk kebutuhan demonstrasi.
-        </Text>
-
-        <View style={styles.qrBox}>
-          {qr.map((row, rowIndex) => (
-            <View key={rowIndex} style={styles.qrRow}>
-              {row.map((dark, columnIndex) => (
-                <View
-                  key={columnIndex}
-                  style={[styles.qrCell, dark ? styles.dark : styles.light]}
-                />
-              ))}
-            </View>
-          ))}
-        </View>
-
-        <Text style={styles.warning}>
-          QRIS DEMO • TIDAK DAPAT DIGUNAKAN UNTUK PEMBAYARAN
-        </Text>
-        <Text style={styles.muted}>
-          Ini hanya tampilan simulasi. Tidak ada transaksi atau pemotongan
-          saldo sungguhan.
-        </Text>
-
-        <Pressable
-          style={styles.primary}
-          onPress={onConfirm}
-          disabled={busy}
-        >
-          {busy ? (
-            <ActivityIndicator color="#fff" />
-          ) : (
-            <Text style={styles.white}>Saya Sudah Bayar</Text>
-          )}
+        <View style={styles.separator} />
+        <View style={styles.detailRow}><Text style={styles.detailLabel}>Nomor pesanan</Text><Text style={styles.detailValue}>#{route.params.orderId}</Text></View>
+        <View style={styles.detailRow}><Text style={styles.detailLabel}>Metode</Text><Text style={styles.detailValue}>QR JSONut</Text></View>
+        <View style={styles.note}><Text style={styles.noteTitle}>Konfirmasi pembayaran</Text><Text style={styles.noteText}>Tekan tombol di bawah setelah menyelesaikan pembayaran pada alur pemesanan JSONut. Status pesanan akan diperbarui agar dapat diproses oleh admin.</Text></View>
+        <Pressable style={[styles.primary, busy && styles.disabled]} onPress={onConfirm} disabled={busy}>
+          {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Konfirmasi Pembayaran</Text>}
         </Pressable>
-
-        <Pressable style={styles.secondary} onPress={onLater}>
-          <Text style={styles.darkText}>Bayar Nanti</Text>
-        </Pressable>
+        <Pressable style={styles.secondary} onPress={onLater}><Text style={styles.secondaryText}>Lakukan nanti</Text></Pressable>
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
-    flex: 1,
-    backgroundColor: '#fffbeb',
-  },
-  content: {
-    padding: 17,
-    paddingBottom: 30,
-  },
-  title: {
-    fontSize: 23,
-    fontWeight: '900',
-    color: '#111',
-  },
-  muted: {
-    fontSize: 12,
-    color: '#555',
-    marginTop: 6,
-    lineHeight: 18,
-  },
-  card: {
-    marginTop: 16,
-    padding: 18,
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#111',
-    borderRadius: 16,
-  },
-  qris: {
-    fontSize: 23,
-    fontWeight: '900',
-    color: '#111',
-    letterSpacing: 2,
-  },
-  amount: {
-    fontSize: 25,
-    fontWeight: '900',
-    color: '#db2777',
-    marginTop: 8,
-  },
-  qrBox: {
-    width: 224,
-    height: 224,
-    padding: 8,
-    backgroundColor: '#fff',
-    marginTop: 18,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#ddd',
-  },
-  qrRow: {
-    flex: 1,
-    flexDirection: 'row',
-  },
-  qrCell: {
-    flex: 1,
-  },
-  dark: {
-    backgroundColor: '#111',
-  },
-  light: {
-    backgroundColor: '#fff',
-  },
-  warning: {
-    fontSize: 9,
-    fontWeight: '900',
-    color: '#b91c1c',
-    textAlign: 'center',
-    marginTop: 7,
-  },
-  primary: {
-    width: '100%',
-    padding: 14,
-    backgroundColor: '#f472b6',
-    borderWidth: 2,
-    borderColor: '#111',
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 14,
-  },
-  white: {
-    fontWeight: '900',
-    color: '#fff',
-  },
-  secondary: {
-    width: '100%',
-    padding: 12,
-    backgroundColor: '#fde047',
-    borderWidth: 2,
-    borderColor: '#111',
-    borderRadius: 10,
-    alignItems: 'center',
-    marginTop: 10,
-  },
-  darkText: {
-    fontWeight: '900',
-    color: '#111',
-  },
+  page: { flex: 1, backgroundColor: '#fffaf4' },
+  content: { padding: 17, paddingBottom: 30 },
+  heading: { marginBottom: 17 },
+  eyebrow: { fontSize: 9, fontWeight: '900', letterSpacing: 1.5, color: '#a3454c' },
+  title: { fontSize: 24, fontWeight: '900', color: '#39251f', marginTop: 6 },
+  muted: { fontSize: 11, lineHeight: 18, color: '#8b756a', marginTop: 5 },
+  card: { padding: 19, borderRadius: 20, backgroundColor: '#fff', borderWidth: 1, borderColor: '#eee1d6' },
+  brand: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginBottom: 22 },
+  brandIcon: { fontSize: 23 },
+  brandName: { fontSize: 15, fontWeight: '900', letterSpacing: 1.5, color: '#762d39' },
+  label: { fontSize: 9, fontWeight: '900', letterSpacing: 1.3, textAlign: 'center', color: '#9a8378' },
+  amount: { fontSize: 29, fontWeight: '900', textAlign: 'center', color: '#762d39', marginTop: 7 },
+  separator: { height: 1, backgroundColor: '#eee5dc', marginVertical: 19 },
+  detailRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 13 },
+  detailLabel: { fontSize: 11, color: '#8b756a' },
+  detailValue: { fontSize: 11, fontWeight: '900', color: '#49312b' },
+  note: { padding: 13, borderRadius: 13, backgroundColor: '#f7eee5', marginTop: 7 },
+  noteTitle: { fontSize: 11, fontWeight: '900', color: '#593a32' },
+  noteText: { fontSize: 10, lineHeight: 16, color: '#826b60', marginTop: 5 },
+  primary: { padding: 15, borderRadius: 13, alignItems: 'center', backgroundColor: '#762d39', marginTop: 18 },
+  primaryText: { fontSize: 11, fontWeight: '900', color: '#fff8ec' },
+  disabled: { opacity: 0.6 },
+  secondary: { padding: 13, alignItems: 'center', marginTop: 5 },
+  secondaryText: { fontSize: 10, fontWeight: '800', color: '#8b756a' },
 });
