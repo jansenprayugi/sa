@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import axiosClient from '../api/axiosClient';
 
 type Coupon = { id:number; code:string; title:string; discount_type:'percentage'|'fixed'; discount_value:number; minimum_order:number; usage_limit:number|null; used_count:number; expires_at:string|null; is_active:number; };
@@ -8,7 +8,7 @@ export default function CouponManagement(){
  const [code,setCode]=useState(''),[title,setTitle]=useState(''),[type,setType]=useState<'percentage'|'fixed'>('percentage'),[value,setValue]=useState('10'),[minimum,setMinimum]=useState('0'),[limit,setLimit]=useState(''),[expiry,setExpiry]=useState('');
  const load=useCallback(async()=>{setLoading(true);try{const r=await axiosClient.get('/api/coupons');setRows(r.data?.data||[]);}catch(e:any){setError(e.response?.data?.message||'Gagal memuat kupon.');}finally{setLoading(false);}},[]);
  useEffect(()=>{void load();},[load]);
- const submit=async(e:React.FormEvent)=>{e.preventDefault();setError('');setSaving(true);try{await axiosClient.post('/api/coupons',{code,title,discount_type:type,discount_value:Number(value),minimum_order:Number(minimum),usage_limit:limit?Number(limit):null,expires_at:expiry||null});setCode('');setTitle('');setValue('10');setMinimum('0');setLimit('');setExpiry('');await load();}catch(e:any){setError(e.response?.data?.message||'Gagal menyimpan kupon.');}finally{setSaving(false);}};
+ const submit=async(e:FormEvent)=>{e.preventDefault();setError('');setSaving(true);try{await axiosClient.post('/api/coupons',{code,title,discount_type:type,discount_value:Number(value),minimum_order:Number(minimum),usage_limit:limit?Number(limit):null,expires_at:expiry||null});setCode('');setTitle('');setValue('10');setMinimum('0');setLimit('');setExpiry('');await load();}catch(e:any){setError(e.response?.data?.message||'Gagal menyimpan kupon.');}finally{setSaving(false);}};
  const deactivate=async(id:number)=>{try{await axiosClient.delete('/api/coupons/'+id);await load();}catch(e:any){setError(e.response?.data?.message||'Gagal menonaktifkan kupon.');}};
  return <section className="coupon-admin-panel">
   <header><div><h3>Kupon & Promo</h3><p>Buat kode diskon yang dapat digunakan pelanggan saat checkout.</p></div></header>
