@@ -17,6 +17,8 @@ type Order = {
   transaction_id: string | null;
   order_type?: 'delivery' | 'pickup';
   pickup_location?: string | null;
+  recipient_name?: string | null;
+  recipient_phone?: string | null;
   delivery_address?: string | null;
   delivery_latitude?: number | null;
   delivery_longitude?: number | null;
@@ -242,6 +244,8 @@ export default function OrderManagement() {
                 <div><span>Lokasi pengambilan</span><strong>{selectedOrder.pickup_location || 'Toko JSONut'}</strong></div>
               ) : (
                 <>
+                  <div><span>Nama penerima</span><strong>{selectedOrder.recipient_name || selectedOrder.full_name}</strong></div>
+                  <div><span>Nomor WhatsApp</span><strong>{selectedOrder.recipient_phone || 'Tidak tersedia pada pesanan lama'}</strong></div>
                   <div><span>Alamat pengantaran</span><strong>{selectedOrder.delivery_address || 'Alamat belum tersedia pada pesanan lama'}</strong></div>
                   {selectedOrder.delivery_latitude != null && selectedOrder.delivery_longitude != null ? (
                     <div><span>Koordinat lokasi</span><strong>{selectedOrder.delivery_latitude}, {selectedOrder.delivery_longitude}</strong></div>
