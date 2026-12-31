@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS transaction_details (
 CREATE TABLE IF NOT EXISTS customer_orders (
  id TEXT PRIMARY KEY, user_id INTEGER NOT NULL, total_amount REAL NOT NULL DEFAULT 0,
  status TEXT NOT NULL DEFAULT 'diproses', transaction_id TEXT UNIQUE,
+ order_type TEXT NOT NULL DEFAULT 'delivery', pickup_location TEXT, coupon_code TEXT, discount_amount REAL NOT NULL DEFAULT 0,
  created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(user_id) REFERENCES users(id), FOREIGN KEY(transaction_id) REFERENCES transactions(id)
 );
@@ -33,3 +34,19 @@ CREATE TABLE IF NOT EXISTS customer_order_items (
 INSERT INTO users (full_name,email,password,role)
 VALUES ('Admin JSONut','admin@jsonut.com','$2b$10$766aE0A.zTe9MqGqv/SgJ.e2zBAvPa/.se5Po2LwPq2JIa6ti4ifq','admin')
 ON CONFLICT(email) DO UPDATE SET role='admin';
+
+
+CREATE TABLE IF NOT EXISTS coupons (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+ title TEXT NOT NULL,
+ description TEXT,
+ discount_type TEXT NOT NULL CHECK(discount_type IN ('percentage','fixed')),
+ discount_value REAL NOT NULL,
+ minimum_order REAL NOT NULL DEFAULT 0,
+ usage_limit INTEGER,
+ used_count INTEGER NOT NULL DEFAULT 0,
+ expires_at DATETIME,
+ is_active INTEGER NOT NULL DEFAULT 1,
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
