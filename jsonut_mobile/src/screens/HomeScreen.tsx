@@ -1,30 +1,278 @@
-import React from 'react';
-import { ActivityIndicator, ScrollView, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { ScrollView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ScreenProps } from '../types/navigation';
 import type { Product } from '../types/product';
 import ProductCard from '../components/ProductCard';
-type Coupon = { id:number; code:string; title:string; description?:string|null; discount_type:'percentage'|'fixed'; discount_value:number; minimum_order:number; };
-type Props = ScreenProps<'Home'> & { products:Product[]; coupons:Coupon[]; loading:boolean; cartCount:number; onRefresh:()=>void; onAdd:(product:Product)=>void; onLogout:()=>void; onCart:()=>void; onOrders:()=>void; };
-export default function HomeScreen({navigation,products,coupons,loading,cartCount,onRefresh,onAdd,onLogout,onCart,onOrders}:Props) {
- const rows:Product[][]=[]; for(let i=0;i<products.length;i+=2) rows.push(products.slice(i,i+2));
- return <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-  <View style={styles.header}><View style={styles.brandRow}><View style={styles.logoMark}><Text style={styles.logoEmoji}>🍩</Text></View><View><Text style={styles.logo}>JSONUT</Text><Text style={styles.tagline}>A little joy in every bite</Text></View></View><Pressable onPress={onLogout} style={styles.profile}><Text style={styles.profileText}>Keluar</Text></Pressable></View>
-  <View style={styles.welcome}><Text style={styles.welcomeEyebrow}>HELLO, DONUT LOVER!</Text><Text style={styles.welcomeTitle}>Lagi pengin yang manis?</Text><Text style={styles.welcomeText}>Temukan donat favoritmu dan nikmati hari yang lebih menyenangkan.</Text></View>
-  <View style={styles.hero}><View style={styles.heroCopy}><Text style={styles.heroTag}>FRESHLY MADE</Text><Text style={styles.heroTitle}>Donat enak, mood naik!</Text><Text style={styles.heroText}>Pilih, pesan, lalu nikmati kesukaanmu.</Text><Pressable style={styles.heroButton} onPress={onOrders}><Text style={styles.heroButtonText}>Lihat pesanan</Text></Pressable></View><Text style={styles.heroDonut}>🍩</Text><Text style={styles.sparkleOne}>✦</Text><Text style={styles.sparkleTwo}>✧</Text></View>
-  <View style={styles.quickActions}><Pressable style={styles.actionCard} onPress={onCart}><View style={[styles.actionIcon,{backgroundColor:'#fff0c2'}]}><Text style={styles.actionEmoji}>🛍️</Text></View><View style={styles.actionCopy}><Text style={styles.actionTitle}>Keranjang</Text><Text style={styles.actionSub}>{cartCount} item dipilih</Text></View><Text style={styles.arrow}>›</Text></Pressable><Pressable style={styles.actionCard} onPress={onOrders}><View style={[styles.actionIcon,{backgroundColor:'#fce4ec'}]}><Text style={styles.actionEmoji}>🧾</Text></View><View style={styles.actionCopy}><Text style={styles.actionTitle}>Pesanan saya</Text><Text style={styles.actionSub}>Cek status pesanan</Text></View><Text style={styles.arrow}>›</Text></Pressable></View>
-  <View style={styles.promoBanner}><View style={styles.promoBadge}><Text style={styles.promoBadgeText}>SPECIAL FOR YOU</Text></View><Text style={styles.promoTitle}>Punya kode kupon?</Text><Text style={styles.promoText}>Masukkan kupon pilihanmu saat checkout untuk menikmati potongan harga.</Text><Pressable onPress={onCart} style={styles.promoLink}><Text style={styles.promoLinkText}>Belanja sekarang  ›</Text></Pressable><Text style={styles.promoDecor}>🎁</Text></View>
-  <View style={styles.sectionHeader}><View><Text style={styles.sectionEyebrow}>MEMBER TREATS</Text><Text style={styles.sectionTitle}>Promo untukmu</Text></View><Pressable onPress={onCart}><Text style={styles.seeAll}>Pakai kupon</Text></Pressable></View>
-  {coupons.length>0?<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.couponRail}>{coupons.map((coupon,index)=><Pressable key={coupon.id} onPress={onCart} style={[styles.couponCard,index%2===0?styles.couponPink:styles.couponYellow]}><View style={styles.couponTop}><Text style={styles.couponTag}>JSONUT REWARDS</Text><Text style={styles.couponTicket}>✦</Text></View><Text style={styles.couponValue}>{coupon.discount_type==='percentage'?coupon.discount_value+'% OFF':'POTONGAN RP '+Number(coupon.discount_value).toLocaleString('id-ID')}</Text><Text style={styles.couponTitle}>{coupon.title}</Text><Text style={styles.couponCode}>KODE: {coupon.code}</Text><Text style={styles.couponMin}>Min. belanja Rp {Number(coupon.minimum_order||0).toLocaleString('id-ID')}</Text></Pressable>)}</ScrollView>:<View style={styles.noCoupon}><Text style={styles.noCouponText}>Belum ada kupon aktif. Nantikan promo JSONut berikutnya!</Text></View>}
-  <View style={styles.sectionHeader}><View><Text style={styles.sectionEyebrow}>MADE WITH LOVE</Text><Text style={styles.sectionTitle}>Menu pilihan</Text></View><Pressable onPress={onRefresh} disabled={loading}><Text style={styles.seeAll}>{loading?'Memuat...':'Muat ulang'}</Text></Pressable></View>
-  {loading&&products.length===0?<View style={styles.loader}><ActivityIndicator size="large" color="#b51f43"/></View>:products.length===0?<View style={styles.empty}><Text style={styles.emptyEmoji}>🍩</Text><Text style={styles.emptyTitle}>Menu sedang disiapkan</Text><Text style={styles.emptyText}>Coba muat ulang beberapa saat lagi.</Text></View>:rows.map((row,index)=><View key={index} style={styles.productRow}>{row.map(product=><ProductCard key={product.id} product={product} onPress={()=>navigation.navigate('Detail',{product})} onAdd={()=>onAdd(product)}/>)}</View>)}
-  <View style={styles.footer}><Text style={styles.footerLogo}>JSONUT 🍩</Text><Text style={styles.footerText}>Made fresh. Shared with joy.</Text></View>
- </ScrollView>;
+import { rupiah } from '../utils/currency';
+
+type Coupon = {
+  id: number;
+  code: string;
+  title: string;
+  description?: string | null;
+  discount_type: 'percentage' | 'fixed';
+  discount_value: number;
+  minimum_order: number;
+  expires_at?: string | null;
+};
+type Tab = 'home' | 'menu' | 'promo' | 'orders' | 'account';
+type Props = ScreenProps<'Home'> & {
+  products: Product[];
+  coupons: Coupon[];
+  loading: boolean;
+  cartCount: number;
+  onRefresh: () => void;
+  onLogout: () => void;
+  onCart: () => void;
+  onOrders: () => void;
+  onUseCoupon: (code: string) => void;
+};
+
+const tabs: { key: Tab; label: string; icon: string }[] = [
+  { key: 'home', label: 'Home', icon: '⌂' },
+  { key: 'menu', label: 'Menu', icon: '🍩' },
+  { key: 'promo', label: 'Promo', icon: '🎟' },
+  { key: 'orders', label: 'Pesanan', icon: '▤' },
+  { key: 'account', label: 'Akun', icon: '●' },
+];
+
+export default function HomeScreen({
+  navigation, products, coupons, loading, cartCount, onRefresh, onLogout, onCart, onOrders, onUseCoupon,
+}: Props) {
+  const [tab, setTab] = useState<Tab>('home');
+  const [search, setSearch] = useState('');
+  const filteredProducts = useMemo(
+    () => products.filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase())),
+    [products, search]
+  );
+  const featured = products.slice(0, 4);
+
+  function selectTab(next: Tab) {
+    if (next === 'orders') {
+      onOrders();
+      return;
+    }
+    setTab(next);
+  }
+
+  const CouponCard = ({ coupon, compact = false }: { coupon: Coupon; compact?: boolean }) => (
+    <View style={[styles.couponCard, compact && styles.couponFull]}>
+      <View style={styles.couponHead}>
+        <Text style={styles.couponEyebrow}>JSONUT SPECIAL</Text>
+        <Text style={styles.couponTicket}>✦</Text>
+      </View>
+      <Text style={styles.couponValue}>
+        {coupon.discount_type === 'percentage'
+          ? `${coupon.discount_value}% OFF`
+          : `HEMAT ${rupiah(coupon.discount_value)}`}
+      </Text>
+      <Text style={styles.couponTitle}>{coupon.title}</Text>
+      {!!coupon.description && <Text style={styles.couponDescription}>{coupon.description}</Text>}
+      <View style={styles.couponFooter}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.couponCode}>{coupon.code}</Text>
+          <Text style={styles.couponMin}>Min. belanja {rupiah(Number(coupon.minimum_order || 0))}</Text>
+        </View>
+        <Pressable onPress={() => onUseCoupon(coupon.code)} style={styles.useCoupon}>
+          <Text style={styles.useCouponText}>Pakai</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+
+  function ProductGrid() {
+    if (!filteredProducts.length) {
+      return <View style={styles.empty}><Text style={styles.emptyEmoji}>🍩</Text><Text style={styles.emptyTitle}>Menu belum ditemukan</Text><Text style={styles.muted}>Coba kata kunci lainnya.</Text></View>;
+    }
+    const rows: Product[][] = [];
+    for (let i = 0; i < filteredProducts.length; i += 2) rows.push(filteredProducts.slice(i, i + 2));
+    return <View>{rows.map((row, index) => (
+      <View key={index} style={styles.productRow}>
+        {row.map((product) => (
+          <ProductCard key={product.id} product={product} onPress={() => navigation.navigate('Detail', { product })} />
+        ))}
+        {row.length === 1 && <View style={{ flex: 1, margin: 5 }} />}
+      </View>
+    ))}</View>;
+  }
+
+  function Header() {
+    return (
+      <View style={styles.header}>
+        <View style={styles.brandRow}>
+          <View style={styles.logoMark}><Text style={styles.logoEmoji}>🍩</Text></View>
+          <View><Text style={styles.logo}>JSONUT</Text><Text style={styles.tagline}>A little joy in every bite</Text></View>
+        </View>
+        <Pressable onPress={onCart} style={styles.cartButton}>
+          <Text style={styles.cartIcon}>🛍</Text>
+          <Text style={styles.cartLabel}>Keranjang{cartCount > 0 ? ` · ${cartCount}` : ''}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.page}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+        <Header />
+        {tab === 'home' && <>
+          <View style={styles.welcome}>
+            <Text style={styles.eyebrow}>SELAMAT DATANG DI JSONUT</Text>
+            <Text style={styles.welcomeTitle}>Lagi ingin yang manis?</Text>
+            <Text style={styles.muted}>Temukan donat favorit dan nikmati penawaran spesial hari ini.</Text>
+          </View>
+          <Pressable style={styles.hero} onPress={() => setTab('promo')}>
+            <View style={styles.heroCopy}>
+              <Text style={styles.heroTag}>FRESHLY MADE, JUST FOR YOU</Text>
+              <Text style={styles.heroTitle}>Maniskan harimu dengan JSONut!</Text>
+              <Text style={styles.heroSub}>Lihat promo dan temukan favoritmu.</Text>
+              <Text style={styles.heroLink}>Lihat promo  ›</Text>
+            </View>
+            <Text style={styles.heroDonut}>🍩</Text>
+          </Pressable>
+          <View style={styles.quickRow}>
+            <Pressable style={styles.quickCard} onPress={() => setTab('menu')}><Text style={styles.quickIcon}>🍩</Text><Text style={styles.quickTitle}>Jelajahi Menu</Text><Text style={styles.quickSub}>Temukan favorit</Text></Pressable>
+            <Pressable style={styles.quickCard} onPress={() => setTab('promo')}><Text style={styles.quickIcon}>🎟</Text><Text style={styles.quickTitle}>Kupon Saya</Text><Text style={styles.quickSub}>{coupons.length} kupon tersedia</Text></Pressable>
+            <Pressable style={styles.quickCard} onPress={onOrders}><Text style={styles.quickIcon}>🧾</Text><Text style={styles.quickTitle}>Pesanan</Text><Text style={styles.quickSub}>Lihat status</Text></Pressable>
+          </View>
+          <View style={styles.sectionHeader}>
+            <View><Text style={styles.sectionEyebrow}>PENAWARAN PILIHAN</Text><Text style={styles.sectionTitle}>Promo untukmu</Text></View>
+            <Pressable onPress={() => setTab('promo')}><Text style={styles.seeAll}>Lihat semua</Text></Pressable>
+          </View>
+          {coupons.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.couponRail}>
+              {coupons.slice(0, 4).map((coupon) => <CouponCard key={coupon.id} coupon={coupon} />)}
+            </ScrollView>
+          ) : <View style={styles.emptyPromo}><Text style={styles.muted}>Belum ada kupon aktif. Nantikan penawaran terbaru dari JSONut.</Text></View>}
+          <View style={styles.sectionHeader}>
+            <View><Text style={styles.sectionEyebrow}>PILIHAN HARI INI</Text><Text style={styles.sectionTitle}>Menu favorit</Text></View>
+            <Pressable onPress={() => setTab('menu')}><Text style={styles.seeAll}>Jelajahi menu</Text></Pressable>
+          </View>
+          {featured.length ? <View style={styles.productRow}>{featured.slice(0, 2).map((product) => <ProductCard key={product.id} product={product} onPress={() => navigation.navigate('Detail', { product })} />)}</View> : <View style={styles.empty}><Text style={styles.muted}>Menu sedang disiapkan.</Text></View>}
+          <View style={styles.memberCard}>
+            <Text style={styles.memberEyebrow}>JSONUT MEMBER</Text>
+            <Text style={styles.memberTitle}>Selalu ada alasan untuk kembali.</Text>
+            <Text style={styles.memberText}>Temukan kupon dan penawaran pelanggan di halaman Promo.</Text>
+            <Pressable onPress={() => setTab('promo')}><Text style={styles.memberLink}>Lihat penawaran  ›</Text></Pressable>
+          </View>
+        </>}
+
+        {tab === 'menu' && <>
+          <View style={styles.pageIntro}><Text style={styles.eyebrow}>TEMUKAN FAVORITMU</Text><Text style={styles.pageTitle}>Menu JSONut</Text><Text style={styles.muted}>Pilih donat, lihat detail, lalu tambahkan ke keranjang.</Text></View>
+          <TextInput value={search} onChangeText={setSearch} placeholder="Cari nama donat..." placeholderTextColor="#a18b7e" style={styles.search} />
+          <View style={styles.sectionHeader}><Text style={styles.sectionTitle}>Semua menu</Text><Pressable onPress={onRefresh}><Text style={styles.seeAll}>Muat ulang</Text></Pressable></View>
+          <ProductGrid />
+        </>}
+
+        {tab === 'promo' && <>
+          <View style={styles.pageIntro}><Text style={styles.eyebrow}>PENAWARAN KHUSUS MEMBER</Text><Text style={styles.pageTitle}>Promo & Kupon</Text><Text style={styles.muted}>Gunakan kupon yang tersedia untuk mendapatkan potongan saat checkout.</Text></View>
+          <View style={styles.promoInfo}><Text style={styles.promoInfoIcon}>🎁</Text><View style={{ flex: 1 }}><Text style={styles.promoInfoTitle}>Penawaran JSONut</Text><Text style={styles.muted}>Pilih kupon, lalu gunakan di keranjang sebelum membuat pesanan.</Text></View></View>
+          {coupons.length ? coupons.map((coupon) => <CouponCard key={coupon.id} coupon={coupon} compact />) : <View style={styles.empty}><Text style={styles.emptyEmoji}>🎟</Text><Text style={styles.emptyTitle}>Belum ada kupon aktif</Text><Text style={styles.muted}>Kupon baru akan muncul di halaman ini.</Text></View>}
+        </>}
+
+        {tab === 'account' && <>
+          <View style={styles.pageIntro}><Text style={styles.eyebrow}>AKUN PELANGGAN</Text><Text style={styles.pageTitle}>Akun Saya</Text><Text style={styles.muted}>Kelola akses dan aktivitas pemesanan JSONut.</Text></View>
+          <View style={styles.accountCard}><View style={styles.avatar}><Text style={styles.avatarText}>J</Text></View><View style={{ flex: 1 }}><Text style={styles.accountName}>Member JSONut</Text><Text style={styles.muted}>Terima kasih sudah menjadi pelanggan kami.</Text></View></View>
+          <Pressable style={styles.accountRow} onPress={onOrders}><Text style={styles.accountIcon}>🧾</Text><Text style={styles.accountRowText}>Riwayat pesanan</Text><Text style={styles.arrow}>›</Text></Pressable>
+          <Pressable style={styles.accountRow} onPress={onCart}><Text style={styles.accountIcon}>🛍</Text><Text style={styles.accountRowText}>Keranjang belanja</Text><Text style={styles.arrow}>›</Text></Pressable>
+          <Pressable style={styles.accountRow} onPress={() => setTab('promo')}><Text style={styles.accountIcon}>🎟</Text><Text style={styles.accountRowText}>Promo dan kupon</Text><Text style={styles.arrow}>›</Text></Pressable>
+          <Pressable style={styles.logout} onPress={onLogout}><Text style={styles.logoutText}>Keluar dari akun</Text></Pressable>
+        </>}
+        <View style={styles.footer}><Text style={styles.footerLogo}>JSONUT 🍩</Text><Text style={styles.footerText}>Made fresh. Shared with joy.</Text></View>
+      </ScrollView>
+      <View style={styles.tabBar}>
+        {tabs.map((item) => (
+          <Pressable key={item.key} onPress={() => selectTab(item.key)} style={styles.tabItem}>
+            <Text style={[styles.tabIcon, tab === item.key && styles.tabIconActive]}>{item.icon}</Text>
+            <Text style={[styles.tabLabel, tab === item.key && styles.tabLabelActive]}>{item.label}</Text>
+            {tab === item.key && <View style={styles.activeDot} />}
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
 }
-const styles=StyleSheet.create({
- page:{flex:1,backgroundColor:'#fffaf2'},content:{paddingBottom:28},header:{paddingHorizontal:19,paddingTop:16,paddingBottom:13,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},brandRow:{flexDirection:'row',alignItems:'center',gap:10},logoMark:{width:43,height:43,borderRadius:15,backgroundColor:'#f7d8a8',alignItems:'center',justifyContent:'center'},logoEmoji:{fontSize:25},logo:{fontSize:19,fontWeight:'900',letterSpacing:1.3,color:'#702b25'},tagline:{fontSize:10,color:'#96736a',marginTop:2},profile:{paddingHorizontal:12,paddingVertical:8,borderRadius:20,backgroundColor:'#f5eee5'},profileText:{fontSize:11,fontWeight:'800',color:'#79534b'},
- welcome:{paddingHorizontal:20,paddingTop:9,paddingBottom:17},welcomeEyebrow:{fontSize:9,fontWeight:'900',letterSpacing:1.7,color:'#b51f43'},welcomeTitle:{fontSize:25,fontWeight:'900',color:'#35201c',marginTop:5},welcomeText:{fontSize:12,lineHeight:18,color:'#806c62',marginTop:5},
- hero:{marginHorizontal:17,minHeight:174,borderRadius:23,backgroundColor:'#6d252c',padding:19,overflow:'hidden',flexDirection:'row',alignItems:'center'},heroCopy:{flex:1,zIndex:1},heroTag:{alignSelf:'flex-start',fontSize:8,fontWeight:'900',letterSpacing:1.4,color:'#702b25',backgroundColor:'#ffe2a8',paddingHorizontal:9,paddingVertical:5,borderRadius:20},heroTitle:{maxWidth:190,fontSize:23,fontWeight:'900',lineHeight:27,color:'#fff7e9',marginTop:11},heroText:{maxWidth:175,fontSize:11,lineHeight:16,color:'#f4d8c8',marginTop:5},heroButton:{alignSelf:'flex-start',paddingHorizontal:13,paddingVertical:9,backgroundColor:'#f5c66b',borderRadius:20,marginTop:13},heroButtonText:{fontSize:10,fontWeight:'900',color:'#4d2520'},heroDonut:{fontSize:92,marginLeft:-5,transform:[{rotate:'-18deg'}]},sparkleOne:{position:'absolute',right:19,top:13,color:'#ffe2a8'},sparkleTwo:{position:'absolute',right:100,bottom:14,color:'#ffe2a8'},
- quickActions:{flexDirection:'row',gap:10,paddingHorizontal:17,marginTop:15},actionCard:{flex:1,minHeight:69,flexDirection:'row',alignItems:'center',gap:8,padding:10,borderRadius:15,backgroundColor:'#fff',borderWidth:1,borderColor:'#f0e6dc'},actionIcon:{width:35,height:35,borderRadius:12,alignItems:'center',justifyContent:'center'},actionEmoji:{fontSize:18},actionCopy:{flex:1},actionTitle:{fontSize:11,fontWeight:'900',color:'#3b2924'},actionSub:{fontSize:9,color:'#917b70',marginTop:3},arrow:{fontSize:22,color:'#b51f43'},
- promoBanner:{position:'relative',overflow:'hidden',marginHorizontal:17,marginTop:15,padding:16,borderRadius:17,backgroundColor:'#f8e7d5'},promoBadge:{alignSelf:'flex-start',paddingHorizontal:8,paddingVertical:4,borderRadius:12,backgroundColor:'#fff'},promoBadgeText:{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#a34a36'},promoTitle:{fontSize:17,fontWeight:'900',color:'#502b25',marginTop:8},promoText:{maxWidth:'78%',fontSize:10,lineHeight:15,color:'#805d51',marginTop:4},promoLink:{alignSelf:'flex-start',marginTop:9},promoLinkText:{fontSize:10,fontWeight:'900',color:'#a52d48'},promoDecor:{position:'absolute',right:17,bottom:12,fontSize:47},
- sectionHeader:{paddingHorizontal:19,marginTop:23,marginBottom:9,flexDirection:'row',justifyContent:'space-between',alignItems:'flex-end'},sectionEyebrow:{fontSize:8,fontWeight:'900',letterSpacing:1.5,color:'#b51f43'},sectionTitle:{fontSize:20,fontWeight:'900',color:'#35201c',marginTop:3},seeAll:{fontSize:10,fontWeight:'900',color:'#a52d48',paddingBottom:3},productRow:{flexDirection:'row',paddingHorizontal:12},loader:{padding:45},empty:{alignItems:'center',padding:35},emptyEmoji:{fontSize:40},emptyTitle:{fontWeight:'900',fontSize:15,color:'#402a25',marginTop:8},emptyText:{fontSize:11,color:'#907d72',marginTop:4},couponRail:{paddingHorizontal:17,paddingBottom:3,gap:10},couponCard:{width:230,minHeight:132,borderRadius:16,padding:14,justifyContent:'space-between'},couponPink:{backgroundColor:'#f6d5df'},couponYellow:{backgroundColor:'#f6e4b9'},couponTop:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},couponTag:{fontSize:8,fontWeight:'900',letterSpacing:1,color:'#81504a'},couponTicket:{fontSize:17,color:'#a52d48'},couponValue:{fontSize:19,fontWeight:'900',color:'#762a35',marginTop:9},couponTitle:{fontSize:11,fontWeight:'800',color:'#5e3933',marginTop:2},couponCode:{fontSize:10,fontWeight:'900',letterSpacing:1,color:'#a52d48',marginTop:7},couponMin:{fontSize:9,color:'#8a6b61',marginTop:3},noCoupon:{marginHorizontal:17,padding:15,borderRadius:14,backgroundColor:'#f7f0e8'},noCouponText:{fontSize:11,color:'#806c62'},footer:{alignItems:'center',paddingTop:22,paddingBottom:10},footerLogo:{fontSize:12,fontWeight:'900',letterSpacing:1.5,color:'#9c3b43'},footerText:{fontSize:9,color:'#a58f83',marginTop:4}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#fffaf4' },
+  content: { paddingBottom: 22 },
+  header: { paddingHorizontal: 19, paddingTop: 15, paddingBottom: 12, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  logoMark: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#f4dfc6', alignItems: 'center', justifyContent: 'center' },
+  logoEmoji: { fontSize: 24 },
+  logo: { fontSize: 19, fontWeight: '900', letterSpacing: 1.3, color: '#702b25' },
+  tagline: { fontSize: 9, color: '#96736a', marginTop: 2 },
+  cartButton: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 9, borderRadius: 22, backgroundColor: '#f7e9df' },
+  cartIcon: { fontSize: 15 },
+  cartLabel: { fontSize: 10, fontWeight: '900', color: '#793b37' },
+  welcome: { paddingHorizontal: 19, paddingTop: 10, paddingBottom: 17 },
+  eyebrow: { fontSize: 9, fontWeight: '900', letterSpacing: 1.5, color: '#b34a51' },
+  welcomeTitle: { fontSize: 25, fontWeight: '900', color: '#39251f', marginTop: 5 },
+  muted: { fontSize: 11, lineHeight: 17, color: '#8b756a', marginTop: 5 },
+  hero: { marginHorizontal: 16, minHeight: 178, borderRadius: 22, backgroundColor: '#702b32', padding: 18, flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
+  heroCopy: { flex: 1, zIndex: 1 },
+  heroTag: { alignSelf: 'flex-start', color: '#63302c', backgroundColor: '#f7d99e', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 5, fontSize: 8, fontWeight: '900', letterSpacing: 1 },
+  heroTitle: { maxWidth: 205, fontSize: 22, lineHeight: 26, fontWeight: '900', color: '#fff8ec', marginTop: 10 },
+  heroSub: { maxWidth: 180, fontSize: 10, lineHeight: 15, color: '#f0d8ce', marginTop: 5 },
+  heroLink: { fontSize: 10, fontWeight: '900', color: '#f7d99e', marginTop: 13 },
+  heroDonut: { fontSize: 78, marginLeft: -5, transform: [{ rotate: '-18deg' }] },
+  quickRow: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, marginTop: 13 },
+  quickCard: { flex: 1, padding: 11, borderRadius: 15, backgroundColor: '#fff', borderWidth: 1, borderColor: '#f0e5da' },
+  quickIcon: { fontSize: 20 },
+  quickTitle: { fontSize: 10, fontWeight: '900', color: '#4b302a', marginTop: 7 },
+  quickSub: { fontSize: 8, color: '#947e72', marginTop: 3 },
+  sectionHeader: { paddingHorizontal: 18, marginTop: 23, marginBottom: 9, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  sectionEyebrow: { fontSize: 8, fontWeight: '900', letterSpacing: 1.4, color: '#b34a51' },
+  sectionTitle: { fontSize: 19, fontWeight: '900', color: '#39251f', marginTop: 3 },
+  seeAll: { fontSize: 10, fontWeight: '900', color: '#a3454c', paddingBottom: 3 },
+  couponRail: { paddingHorizontal: 16, gap: 10 },
+  couponCard: { width: 245, minHeight: 154, padding: 14, borderRadius: 17, backgroundColor: '#f5dce0', justifyContent: 'space-between', marginBottom: 5 },
+  couponFull: { width: undefined, marginHorizontal: 16, marginBottom: 10, backgroundColor: '#f7e7d2' },
+  couponHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  couponEyebrow: { fontSize: 8, fontWeight: '900', letterSpacing: 1.2, color: '#87504a' },
+  couponTicket: { fontSize: 17, color: '#a3454c' },
+  couponValue: { fontSize: 20, fontWeight: '900', color: '#762d39', marginTop: 9 },
+  couponTitle: { fontSize: 12, fontWeight: '900', color: '#55352e', marginTop: 3 },
+  couponDescription: { fontSize: 10, color: '#86685d', marginTop: 4 },
+  couponFooter: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 11 },
+  couponCode: { fontSize: 10, fontWeight: '900', letterSpacing: 1, color: '#a3454c' },
+  couponMin: { fontSize: 9, color: '#8a7065', marginTop: 3 },
+  useCoupon: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 18, backgroundColor: '#762d39' },
+  useCouponText: { fontSize: 10, fontWeight: '900', color: '#fff8ec' },
+  emptyPromo: { marginHorizontal: 16, padding: 15, borderRadius: 14, backgroundColor: '#f6eee7' },
+  productRow: { flexDirection: 'row', paddingHorizontal: 11 },
+  pageIntro: { paddingHorizontal: 19, paddingTop: 13, paddingBottom: 12 },
+  pageTitle: { fontSize: 25, fontWeight: '900', color: '#39251f', marginTop: 5 },
+  search: { marginHorizontal: 16, marginTop: 5, marginBottom: 5, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 13, borderWidth: 1, borderColor: '#eaded2', backgroundColor: '#fff', color: '#39251f', fontSize: 12 },
+  promoInfo: { flexDirection: 'row', gap: 11, marginHorizontal: 16, marginTop: 8, marginBottom: 14, padding: 14, borderRadius: 15, backgroundColor: '#f6e6d7' },
+  promoInfoIcon: { fontSize: 27 },
+  promoInfoTitle: { fontSize: 12, fontWeight: '900', color: '#57362e' },
+  empty: { alignItems: 'center', padding: 34 },
+  emptyEmoji: { fontSize: 40 },
+  emptyTitle: { fontSize: 14, fontWeight: '900', color: '#49312b', marginTop: 8 },
+  memberCard: { marginHorizontal: 16, marginTop: 20, padding: 17, borderRadius: 17, backgroundColor: '#f1e2d2' },
+  memberEyebrow: { fontSize: 8, fontWeight: '900', letterSpacing: 1.4, color: '#a3454c' },
+  memberTitle: { fontSize: 17, fontWeight: '900', color: '#51332c', marginTop: 6 },
+  memberText: { fontSize: 10, lineHeight: 16, color: '#856d61', marginTop: 4 },
+  memberLink: { fontSize: 10, fontWeight: '900', color: '#a3454c', marginTop: 10 },
+  accountCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 8, marginBottom: 16, padding: 15, borderRadius: 16, backgroundColor: '#f4e5d7' },
+  avatar: { width: 45, height: 45, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#762d39' },
+  avatarText: { fontSize: 20, fontWeight: '900', color: '#fff' },
+  accountName: { fontSize: 14, fontWeight: '900', color: '#49312b' },
+  accountRow: { flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, padding: 15, borderBottomWidth: 1, borderBottomColor: '#eee3d9', gap: 11 },
+  accountIcon: { fontSize: 18 },
+  accountRowText: { flex: 1, fontSize: 12, fontWeight: '800', color: '#50352e' },
+  arrow: { fontSize: 21, color: '#a3454c' },
+  logout: { margin: 16, padding: 14, borderRadius: 13, alignItems: 'center', backgroundColor: '#f5dce0' },
+  logoutText: { fontSize: 11, fontWeight: '900', color: '#9d3442' },
+  footer: { alignItems: 'center', paddingTop: 22, paddingBottom: 12 },
+  footerLogo: { fontSize: 12, fontWeight: '900', letterSpacing: 1.5, color: '#9c3b43' },
+  footerText: { fontSize: 9, color: '#a58f83', marginTop: 4 },
+  tabBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', paddingTop: 9, paddingBottom: 9, paddingHorizontal: 5, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#eee4da' },
+  tabItem: { flex: 1, minHeight: 43, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  tabIcon: { fontSize: 18, color: '#a28e82' },
+  tabIconActive: { color: '#9c3b43' },
+  tabLabel: { fontSize: 9, color: '#a28e82', fontWeight: '700' },
+  tabLabelActive: { color: '#9c3b43', fontWeight: '900' },
+  activeDot: { position: 'absolute', top: -9, width: 18, height: 2, borderRadius: 2, backgroundColor: '#9c3b43' },
 });
