@@ -51,7 +51,7 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
 
   function ProductGrid() {
     if (!filteredProducts.length) {
-      return <View style={styles.empty}><Text style={styles.emptyIcon}>🍩</Text><Text style={styles.emptyTitle}>Menu belum ditemukan</Text><Text style={styles.muted}>Coba kata kunci lainnya.</Text></View>;
+      return <View style={styles.empty}><View style={styles.emptyMark}><Text style={styles.emptyMarkText}>JSONUT</Text></View><Text style={styles.emptyTitle}>Menu belum ditemukan</Text><Text style={styles.muted}>Coba kata kunci lainnya.</Text></View>;
     }
     const rows: Product[][] = [];
     for (let index = 0; index < filteredProducts.length; index += 2) rows.push(filteredProducts.slice(index, index + 2));
@@ -69,11 +69,11 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <View style={styles.brandRow}>
-              <View style={styles.logoMark}><Text style={styles.logoIcon}>🍩</Text></View>
+              <View style={styles.logoMark}><Text style={styles.logoIcon}>J</Text></View>
               <View><Text style={styles.logo}>JSONUT</Text><Text style={styles.tagline}>Donat segar untuk setiap cerita</Text></View>
             </View>
             <Pressable onPress={onCart} style={styles.cartButton}>
-              <Text style={styles.cartIcon}>🛍</Text>
+              
               <Text style={styles.cartLabel}>Keranjang{cartCount ? ' · ' + cartCount : ''}</Text>
             </Pressable>
           </View>
@@ -91,7 +91,7 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
                 <Text style={styles.heroDescription}>Lihat pilihan donat favorit dan temukan yang kamu suka.</Text>
                 <Text style={styles.heroLink}>Lihat menu  ›</Text>
               </View>
-              <Text style={styles.heroDonut}>🍩</Text>
+              <View style={styles.heroStamp}><Text style={styles.heroStampText}>FRESH</Text><Text style={styles.heroStampSub}>DAILY</Text></View>
             </Pressable>
             <View style={styles.sectionHeader}>
               <View><Text style={styles.sectionEyebrow}>PILIHAN JSONUT</Text><Text style={styles.sectionTitle}>Favorit hari ini</Text></View>
@@ -111,7 +111,7 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
           {tab === 'orders' && <>
             <View style={styles.pageIntro}><Text style={styles.eyebrow}>AKTIVITAS PEMESANAN</Text><Text style={styles.pageTitle}>Pesanan Saya</Text><Text style={styles.muted}>Pantau pesanan dan lihat riwayat pembelianmu.</Text></View>
             <View style={styles.orderRefresh}><Text style={styles.orderCount}>{orders.length} pesanan</Text><Pressable onPress={onRefresh}><Text style={styles.seeAll}>Muat ulang</Text></Pressable></View>
-            {orders.length ? orders.map((order) => <OrderCard key={order.id} order={order} onCancel={() => onCancel(order.id)} />) : <View style={styles.empty}><Text style={styles.emptyIcon}>🧾</Text><Text style={styles.emptyTitle}>Belum ada pesanan</Text><Text style={styles.muted}>Pesananmu akan muncul di sini.</Text></View>}
+            {orders.length ? orders.map((order) => <OrderCard key={order.id} order={order} onCancel={() => onCancel(order.id)} />) : <View style={styles.empty}><View style={styles.emptyMark}><Text style={styles.emptyMarkText}>PESANAN</Text></View><Text style={styles.emptyTitle}>Belum ada pesanan</Text><Text style={styles.muted}>Pesananmu akan muncul di sini.</Text></View>}
           </>}
 
           {tab === 'account' && <>
@@ -121,7 +121,7 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
               <View style={{ flex: 1 }}><Text style={styles.accountName}>Pelanggan JSONut</Text><Text style={styles.muted}>Senang bisa menemanimu hari ini.</Text></View>
             </View>
             <Pressable style={styles.accountRow} onPress={() => setTab('orders')}><Text style={styles.accountIcon}>▤</Text><Text style={styles.accountRowText}>Riwayat pesanan</Text><Text style={styles.arrow}>›</Text></Pressable>
-            <Pressable style={styles.accountRow} onPress={onCart}><Text style={styles.accountIcon}>🛍</Text><Text style={styles.accountRowText}>Keranjang belanja</Text><Text style={styles.arrow}>›</Text></Pressable>
+            <Pressable style={styles.accountRow} onPress={onCart}><Text style={styles.accountIcon}>＋</Text><Text style={styles.accountRowText}>Keranjang belanja</Text><Text style={styles.arrow}>›</Text></Pressable>
             <Pressable style={styles.logout} onPress={() => Alert.alert('Keluar akun', 'Yakin ingin keluar dari akun JSONut?', [{ text: 'Batal', style: 'cancel' }, { text: 'Keluar', style: 'destructive', onPress: onLogout }])}><Text style={styles.logoutText}>Keluar dari akun</Text></Pressable>
           </>}
 
@@ -129,7 +129,7 @@ export default function HomeScreen({ navigation, products, orders, cartCount, on
         </ScrollView>
         <View style={styles.tabBar}>
           <Pressable onPress={() => setTab('home')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'home' && styles.tabActive]}>⌂</Text><Text style={[styles.tabLabel, tab === 'home' && styles.tabLabelActive]}>Home</Text></Pressable>
-          <Pressable onPress={() => setTab('menu')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'menu' && styles.tabActive]}>🍩</Text><Text style={[styles.tabLabel, tab === 'menu' && styles.tabLabelActive]}>Menu</Text></Pressable>
+          <Pressable onPress={() => setTab('menu')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'menu' && styles.tabActive]}>M</Text><Text style={[styles.tabLabel, tab === 'menu' && styles.tabLabelActive]}>Menu</Text></Pressable>
           <Pressable onPress={() => setTab('orders')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'orders' && styles.tabActive]}>▤</Text><Text style={[styles.tabLabel, tab === 'orders' && styles.tabLabelActive]}>Pesanan</Text></Pressable>
           <Pressable onPress={() => setTab('account')} style={styles.tabItem}><Text style={[styles.tabIcon, tab === 'account' && styles.tabActive]}>●</Text><Text style={[styles.tabLabel, tab === 'account' && styles.tabLabelActive]}>Akun</Text></Pressable>
         </View>
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 19, paddingTop: 8, paddingBottom: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logoMark: { width: 43, height: 43, borderRadius: 14, backgroundColor: '#ead7c1', alignItems: 'center', justifyContent: 'center' },
-  logoIcon: { fontSize: 24 },
+  logoIcon: { fontSize: 23, fontWeight: '900', color: '#71343b' },
   logo: { fontSize: 19, fontWeight: '900', letterSpacing: 1.5, color: '#71343b' },
   tagline: { fontSize: 9, color: '#8c7168', marginTop: 3 },
   cartButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 22, backgroundColor: '#eadbd0' },
@@ -161,7 +161,9 @@ const styles = StyleSheet.create({
   heroTitle: { maxWidth: 210, fontSize: 23, lineHeight: 28, fontWeight: '900', color: '#fff8ef', marginTop: 11 },
   heroDescription: { maxWidth: 190, fontSize: 10, lineHeight: 16, color: '#f0dfd6', marginTop: 6 },
   heroLink: { fontSize: 10, fontWeight: '900', color: '#f1d8a9', marginTop: 13 },
-  heroDonut: { fontSize: 72, marginLeft: -8, transform: [{ rotate: '-17deg' }] },
+  heroStamp: { width: 86, height: 86, marginLeft: 4, borderWidth: 2, borderColor: '#f1d8a9', borderRadius: 43, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-12deg' }] },
+  heroStampText: { fontSize: 17, fontWeight: '900', letterSpacing: 1, color: '#f1d8a9' },
+  heroStampSub: { fontSize: 8, fontWeight: '900', letterSpacing: 2, color: '#fff8ef', marginTop: 2 },
   sectionHeader: { paddingHorizontal: 19, marginTop: 24, marginBottom: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   sectionEyebrow: { fontSize: 8, fontWeight: '900', letterSpacing: 1.4, color: '#a34c55' },
   sectionTitle: { fontSize: 19, fontWeight: '900', color: '#3c2925', marginTop: 4 },
@@ -173,7 +175,8 @@ const styles = StyleSheet.create({
   pageTitle: { fontSize: 26, fontWeight: '900', color: '#3c2925', marginTop: 5 },
   search: { marginHorizontal: 16, marginTop: 5, marginBottom: 8, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 13, borderWidth: 1, borderColor: '#e6d8ca', backgroundColor: '#fffdf9', color: '#3c2925', fontSize: 12 },
   empty: { alignItems: 'center', padding: 34 },
-  emptyIcon: { fontSize: 38 },
+  emptyMark: { minWidth: 74, height: 42, paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#eee0d2', alignItems: 'center', justifyContent: 'center' },
+  emptyMarkText: { fontSize: 9, fontWeight: '900', letterSpacing: 1.2, color: '#71343b' },
   emptyTitle: { fontSize: 14, fontWeight: '900', color: '#49332e', marginTop: 8 },
   bottomNote: { marginHorizontal: 16, marginTop: 24, padding: 17, borderRadius: 16, backgroundColor: '#eee0d2' },
   noteTitle: { fontSize: 13, fontWeight: '900', color: '#71343b' },
