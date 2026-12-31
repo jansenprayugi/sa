@@ -8,9 +8,10 @@ type Props = ScreenProps<'Payment'> & {
   busy: boolean;
   onConfirm: () => void;
   onLater: () => void;
+  onCamera: () => void;
 };
 
-export default function PaymentScreen({ route, amount, busy, onConfirm, onLater }: Props) {
+export default function PaymentScreen({ route, amount, busy, onConfirm, onLater, onCamera }: Props) {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <View style={styles.heading}>
@@ -26,6 +27,7 @@ export default function PaymentScreen({ route, amount, busy, onConfirm, onLater 
         <View style={styles.detailRow}><Text style={styles.detailLabel}>Nomor pesanan</Text><Text style={styles.detailValue}>#{route.params.orderId}</Text></View>
         <View style={styles.detailRow}><Text style={styles.detailLabel}>Metode</Text><Text style={styles.detailValue}>Pembayaran</Text></View>
         <View style={styles.note}><Text style={styles.noteTitle}>Konfirmasi pembayaran</Text><Text style={styles.noteText}>Pastikan rincian pesanan sudah sesuai sebelum melanjutkan. Setelah dikonfirmasi, pesanan akan diteruskan untuk diproses.</Text></View>
+        <Pressable style={styles.cameraButton} onPress={onCamera}><Text style={styles.cameraButtonText}>Buka Kamera</Text></Pressable>
         <Pressable style={[styles.primary, busy && styles.disabled]} onPress={onConfirm} disabled={busy}>
           {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryText}>Konfirmasi Pembayaran</Text>}
         </Pressable>
@@ -55,7 +57,9 @@ const styles = StyleSheet.create({
   note: { padding: 13, borderRadius: 13, backgroundColor: '#f7eee5', marginTop: 7 },
   noteTitle: { fontSize: 11, fontWeight: '900', color: '#593a32' },
   noteText: { fontSize: 10, lineHeight: 16, color: '#826b60', marginTop: 5 },
-  primary: { padding: 15, borderRadius: 13, alignItems: 'center', backgroundColor: '#762d39', marginTop: 18 },
+  cameraButton: { padding: 13, borderRadius: 13, alignItems: 'center', backgroundColor: '#f1e3df', marginTop: 17, borderWidth: 1, borderColor: '#e5cbc8' },
+  cameraButtonText: { fontSize: 11, fontWeight: '900', color: '#762d39' },
+  primary: { padding: 15, borderRadius: 13, alignItems: 'center', backgroundColor: '#762d39', marginTop: 10 },
   primaryText: { fontSize: 11, fontWeight: '900', color: '#fff8ec' },
   disabled: { opacity: 0.6 },
   secondary: { padding: 13, alignItems: 'center', marginTop: 5 },
