@@ -14,6 +14,7 @@ import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
 import OrdersScreen from '../screens/OrdersScreen';
 import PaymentScreen from '../screens/PaymentScreen';
+import CameraScreen from '../screens/CameraScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -407,8 +408,13 @@ export default function AppNavigator() {
                 onCart={() => props.navigation.navigate('Cart')}
                 onOrders={() => props.navigation.navigate('Orders')}
                 onUseCoupon={(code) => { setCouponCode(code); props.navigation.navigate('Cart'); }}
+                onCamera={() => props.navigation.navigate('Camera')}
               />
             )}
+          </Stack.Screen>
+
+          <Stack.Screen name="Camera" options={{ title: "Kamera", headerShown: false }}>
+            {(props) => <CameraScreen {...props} />}
           </Stack.Screen>
 
           <Stack.Screen name="Detail" options={{ title: 'Detail Produk' }}>
