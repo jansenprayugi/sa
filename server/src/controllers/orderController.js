@@ -3,6 +3,8 @@ const response=(res,status,message,data=null)=>res.status(status).json({success:
 const { calculateCoupon } = require('./couponController');
 const createOrder=async(req,res)=>{
  const items=req.body?.items;
+ const orderType = req.body?.order_type === 'pickup' ? 'pickup' : 'delivery';
+ const pickupLocation = orderType === 'pickup' ? String(req.body?.pickup_location || 'Toko JSONut').trim() : null;
  if(!Array.isArray(items)||!items.length)return response(res,400,'Pesanan harus memiliki minimal satu produk.');
  const quantities=new Map();
  for(const item of items){const pid=Number(item.product_id),qty=Number(item.quantity);if(!Number.isInteger(pid)||pid<1||!Number.isInteger(qty)||qty<1)return response(res,400,'ID produk dan jumlah tidak valid.');quantities.set(pid,(quantities.get(pid)||0)+qty);}
@@ -31,7 +33,7 @@ const convertOrder=async(req,res)=>{
  try{
   await new Promise((resolve,reject)=>db.run('BEGIN IMMEDIATE',e=>e?reject(e):resolve()));
   try{
-   await new Promise((resolve,reject)=>db.run("INSERT INTO transactions(id,user_id,total_amount,payment_method,status,order_type) VALUES(?,?,?,NULL,'selesai','online')",[transactionId,order.user_id,order.total_amount],e=>e?reject(e):resolve()));
+   await new Promise((resolve,reject)=>db.run("INSERT INTO transactions(id,user_id,total_amount,payment_method,status,order_type,coupon_code,discount_amount) VALUES(?,?,?,NULL,'selesai','online',?,?)",[transactionId,order.user_id,order.total_amount,order.coupon_code || null,order.discount_amount || 0],e=>e?reject(e):resolve()));
    for(const item of items){
     await new Promise((resolve,reject)=>db.run('UPDATE products SET stock=stock-?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND stock>=?',[item.quantity,item.product_id,item.quantity],function(e){if(e)return reject(e);if(!this.changes)return reject(new Error('Stok produk tidak mencukupi.'));resolve();}));
     await new Promise((resolve,reject)=>db.run('INSERT INTO transaction_details(transaction_id,product_id,quantity,price_at_time,subtotal) VALUES(?,?,?,?,?)',[transactionId,item.product_id,item.quantity,item.price_at_time,item.subtotal],e=>e?reject(e):resolve()));
