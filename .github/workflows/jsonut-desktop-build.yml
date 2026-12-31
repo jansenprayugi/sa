@@ -1,0 +1,27 @@
+name: JSONut Desktop Build
+
+on:
+  push:
+    branches:
+      - feature/jsonut-mobile-app
+    paths:
+      - "jsonut_desktop/**"
+      - ".github/workflows/jsonut-desktop-build.yml"
+  pull_request:
+    paths:
+      - "jsonut_desktop/**"
+      - ".github/workflows/jsonut-desktop-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build JSONut Desktop
+        run: dotnet build jsonut_desktop/jsonut-desktop.csproj --configuration Release
