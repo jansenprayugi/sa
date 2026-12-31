@@ -22,8 +22,6 @@ type Order = {
   delivery_address?: string | null;
   delivery_latitude?: number | null;
   delivery_longitude?: number | null;
-  coupon_code?: string | null;
-  discount_amount?: number;
   created_at: string;
   items: OrderItem[];
 };
@@ -252,7 +250,6 @@ export default function OrderManagement() {
                   ) : null}
                 </>
               )}
-              {selectedOrder.coupon_code ? <div><span>Kupon</span><strong>{selectedOrder.coupon_code} · Diskon {formatRupiah(selectedOrder.discount_amount || 0)}</strong></div> : null}
               <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
             </div>
             <div className="order-detail-items">
