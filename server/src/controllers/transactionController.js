@@ -475,7 +475,7 @@ const updateTransaction = async (req, res) => {
         "UPDATE customer_orders SET status = 'selesai', updated_at = CURRENT_TIMESTAMP WHERE transaction_id = ?",
         [id]
       );
-      if (existing.status !== 'selesai' && existing.user_id) {
+      if (existing.user_id) {
         await issueLoyaltyIfEligible(existing.user_id);
       }
     }
