@@ -16,7 +16,7 @@ const createOrder=async(req,res)=>{
   if (coupon) await dbRun('UPDATE coupons SET used_count=used_count+1 WHERE id=?',[coupon.id]);
   for(const item of orderItems)await dbRun('INSERT INTO customer_order_items(order_id,product_id,product_name,quantity,price_at_time,subtotal) VALUES(?,?,?,?,?,?)',[id,item.id,item.name,item.quantity,item.price,item.subtotal]);
   return response(res,201,'Pesanan berhasil dikirim.',{id,total_amount:finalTotal,subtotal:total,discount_amount:discount,coupon_code:coupon?.code || null,order_type:orderType,pickup_location:pickupLocation,status:'menunggu_pembayaran',items:orderItems});
- }catch(e){console.error(e);return response(res,500,'Gagal membuat pesanan.');}
+ }catch(e){console.error(e);return response(res,400,e.message || 'Gagal membuat pesanan.');}
 };
 const getOrders=async(req,res)=>{try{const rows=await dbAll(`SELECT o.*,u.full_name,u.email FROM customer_orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC`);for(const o of rows)o.items=await dbAll('SELECT * FROM customer_order_items WHERE order_id=?',[o.id]);return response(res,200,'Daftar pesanan',rows);}catch(e){console.error(e);return response(res,500,'Gagal mengambil pesanan.');}};
 const getMyOrders=async(req,res)=>{try{const rows=await dbAll('SELECT * FROM customer_orders WHERE user_id=? ORDER BY created_at DESC',[req.user.id]);for(const o of rows)o.items=await dbAll('SELECT * FROM customer_order_items WHERE order_id=?',[o.id]);return response(res,200,'Riwayat pesanan',rows);}catch(e){console.error(e);return response(res,500,'Gagal mengambil riwayat pesanan.');}};
