@@ -99,11 +99,20 @@ export default function AppNavigator() {
 
   async function notify(title: string, body: string) {
     try {
-      const permission = await Notifications.getPermissionsAsync();
+      await Notifications.setNotificationChannelAsync('orders', {
+        name: 'Pembaruan Pesanan',
+        importance: Notifications.AndroidImportance.DEFAULT,
+        sound: 'default',
+      });
+
+      let permission = await Notifications.getPermissionsAsync();
+      if (!permission.granted && permission.canAskAgain) {
+        permission = await Notifications.requestPermissionsAsync();
+      }
 
       if (permission.granted) {
         await Notifications.scheduleNotificationAsync({
-          content: { title, body, sound: true },
+          content: { title, body, sound: 'default' },
           trigger: null,
         });
       }
