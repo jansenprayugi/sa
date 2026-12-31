@@ -270,6 +270,10 @@ const createTransaction = async (req, res) => {
       );
     }
 
+    if (finalOrderType === 'online') {
+      return fail(res, 409, 'Transaksi online hanya dapat dibuat melalui konversi pesanan pelanggan.');
+    }
+
     const transaction =
       await transactionModel.createTransaction({
         id: id.trim(),
