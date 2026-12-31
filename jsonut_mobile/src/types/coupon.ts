@@ -9,5 +9,5 @@ export interface Coupon {
   max_discount: number | null;
   expires_at: string | null;
   source: 'welcome' | 'loyalty' | 'promo' | string;
-  is_used?: number;
+  is_used?: number;\n  is_exhausted?: number;
 }
