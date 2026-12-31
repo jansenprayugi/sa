@@ -19,7 +19,7 @@ public sealed class LoginForm : Form
         MaximizeBox = false;
         MinimizeBox = true;
         ClientSize = new Size(470, 540);
-        BackColor = Color.FromArgb(248, 241, 232);
+        BackColor = Color.FromArgb(255, 247, 251);
         Font = new Font("Segoe UI", 10F);
 
         var card = new Panel
@@ -37,14 +37,14 @@ public sealed class LoginForm : Form
             TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font("Segoe UI", 26F, FontStyle.Bold),
             ForeColor = Color.White,
-            BackColor = Color.FromArgb(113, 52, 59),
+            BackColor = Color.FromArgb(218, 83, 145),
             Location = new Point(162, 25),
             Size = new Size(76, 76)
         };
         card.Controls.Add(brand);
 
-        AddLabel(card, "JSONUT", 28, 116, 344, 34, 18, true, Color.FromArgb(60, 41, 37), ContentAlignment.MiddleCenter);
-        AddLabel(card, "DESKTOP POINT OF SALE", 28, 148, 344, 22, 9, true, Color.FromArgb(141, 119, 109), ContentAlignment.MiddleCenter);
+        AddLabel(card, "JSONUT", 28, 116, 344, 34, 18, true, Color.FromArgb(76, 48, 65), ContentAlignment.MiddleCenter);
+        AddLabel(card, "DESKTOP POINT OF SALE", 28, 148, 344, 22, 9, true, Color.FromArgb(151, 112, 132), ContentAlignment.MiddleCenter);
 
         AddLabel(card, "Alamat server", 28, 194, 344, 20, 9, true, Color.FromArgb(73, 51, 46));
         ConfigureTextBox(_serverUrl, "http://localhost:3000", 28, 216, 344);
@@ -66,7 +66,7 @@ public sealed class LoginForm : Form
         _loginButton.Size = new Size(344, 42);
         _loginButton.FlatStyle = FlatStyle.Flat;
         _loginButton.FlatAppearance.BorderSize = 0;
-        _loginButton.BackColor = Color.FromArgb(113, 52, 59);
+        _loginButton.BackColor = Color.FromArgb(218, 83, 145);
         _loginButton.ForeColor = Color.White;
         _loginButton.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         _loginButton.Cursor = Cursors.Hand;
@@ -75,7 +75,7 @@ public sealed class LoginForm : Form
 
         _message.Location = new Point(28, 450);
         _message.Size = new Size(344, 22);
-        _message.ForeColor = Color.FromArgb(152, 70, 80);
+        _message.ForeColor = Color.FromArgb(196, 57, 117);
         _message.Font = new Font("Segoe UI", 8.5F);
         _message.TextAlign = ContentAlignment.MiddleCenter;
         card.Controls.Add(_message);
@@ -103,8 +103,8 @@ public sealed class LoginForm : Form
         box.Location = new Point(x, y);
         box.Size = new Size(width, 34);
         box.BorderStyle = BorderStyle.FixedSingle;
-        box.BackColor = Color.FromArgb(248, 241, 232);
-        box.ForeColor = Color.FromArgb(60, 41, 37);
+        box.BackColor = Color.FromArgb(255, 247, 251);
+        box.ForeColor = Color.FromArgb(76, 48, 65);
         box.Font = new Font("Segoe UI", 10F);
     }
 
