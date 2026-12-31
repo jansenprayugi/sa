@@ -213,7 +213,16 @@ export default function AppNavigator() {
     }
   }
 
-  async function loadCoupons() {\n    try {\n      const response = await apiClient.get('/api/coupons/my');\n      setCoupons(response.data?.data || []);\n    } catch (error: any) {\n      if (error.response?.status !== 401) Alert.alert('Kupon', error.response?.data?.message || 'Gagal memuat kupon.');\n    }\n  }\n\n  async function logout() {
+  async function loadCoupons() {
+    try {
+      const response = await apiClient.get('/api/coupons/my');
+      setCoupons(response.data?.data || []);
+    } catch (error: any) {
+      if (error.response?.status !== 401) Alert.alert('Kupon', error.response?.data?.message || 'Gagal memuat kupon.');
+    }
+  }
+
+  async function logout() {
     try {
       await apiClient.post('/api/users/logout');
     } catch {
@@ -333,7 +342,8 @@ export default function AppNavigator() {
         delivery_longitude: orderType === 'delivery' ? coords?.longitude ?? null : null,
         recipient_name: orderType === 'delivery' ? recipientName.trim() : null,
         recipient_phone: orderType === 'delivery' ? recipientPhone.trim() : null,
-        delivery_address: orderType === 'delivery' ? address.trim() : null,\n        coupon_code: selectedCouponCode,
+        delivery_address: orderType === 'delivery' ? address.trim() : null,
+        coupon_code: selectedCouponCode,
       });
 
       const orderId = response.data?.data?.id;
