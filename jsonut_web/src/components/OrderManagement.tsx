@@ -15,6 +15,10 @@ type Order = {
   total_amount: number;
   status: string;
   transaction_id: string | null;
+  order_type?: 'delivery' | 'pickup';
+  pickup_location?: string | null;
+  coupon_code?: string | null;
+  discount_amount?: number;
   created_at: string;
   items: OrderItem[];
 };
@@ -156,6 +160,7 @@ export default function OrderManagement() {
               <tr>
                 <th>ID Pesanan</th>
                 <th>Pelanggan</th>
+                <th>Jenis Pesanan</th>
                 <th>Ringkasan Produk</th>
                 <th>Total</th>
                 <th>Tanggal</th>
@@ -171,6 +176,7 @@ export default function OrderManagement() {
                     <strong>{order.full_name}</strong>
                     <span className="order-customer-email">{order.email}</span>
                   </td>
+                  <td><span className="order-status-pill">{order.order_type === 'pickup' ? 'Ambil sendiri' : 'Delivery'}</span></td>
                   <td>
                     <div className="order-product-summary">
                       {order.items.slice(0, 2).map((item, index) => (
@@ -228,6 +234,9 @@ export default function OrderManagement() {
               <div><span>Pelanggan</span><strong>{selectedOrder.full_name}</strong></div>
               <div><span>Email</span><strong>{selectedOrder.email}</strong></div>
               <div><span>Tanggal pesanan</span><strong>{formatDate(selectedOrder.created_at)}</strong></div>
+              <div><span>Jenis pesanan</span><strong>{selectedOrder.order_type === 'pickup' ? 'Ambil sendiri' : 'Delivery'}</strong></div>
+              {selectedOrder.order_type === 'pickup' ? <div><span>Lokasi pengambilan</span><strong>{selectedOrder.pickup_location || 'Toko JSONut'}</strong></div> : null}
+              {selectedOrder.coupon_code ? <div><span>Kupon</span><strong>{selectedOrder.coupon_code} · Diskon {formatRupiah(selectedOrder.discount_amount || 0)}</strong></div> : null}
               <div><span>Status pesanan</span><strong>{selectedOrder.status}</strong></div>
             </div>
             <div className="order-detail-items">
