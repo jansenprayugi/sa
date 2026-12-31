@@ -11,6 +11,8 @@ const createOrder = async (req, res) => {
     orderType === 'pickup'
       ? String(req.body?.pickup_location || 'Toko JSONut').trim()
       : null;
+  const recipientName = orderType === 'delivery' ? String(req.body?.recipient_name || '').trim() : null;
+  const recipientPhone = orderType === 'delivery' ? String(req.body?.recipient_phone || '').trim() : null;
   const deliveryAddress =
     orderType === 'delivery'
       ? String(req.body?.delivery_address || '').trim()
@@ -29,8 +31,8 @@ const createOrder = async (req, res) => {
   if (!Array.isArray(items) || !items.length) {
     return response(res, 400, 'Pesanan harus memiliki minimal satu produk.');
   }
-  if (orderType === 'delivery' && !deliveryAddress) {
-    return response(res, 400, 'Alamat pengantaran wajib diisi.');
+  if (orderType === 'delivery' && (!recipientName || !/^\\+?[0-9]{9,15}$/.test(recipientPhone.replace(/[\\s-]/g, '')) || !deliveryAddress)) {
+    return response(res, 400, 'Nama penerima, nomor WhatsApp yang valid, dan alamat pengantaran wajib diisi.');
   }
   if (
     (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) ||
@@ -78,11 +80,11 @@ const createOrder = async (req, res) => {
       await dbRun(
         `INSERT INTO customer_orders
           (id, user_id, total_amount, status, order_type, pickup_location,
-           delivery_address, delivery_latitude, delivery_longitude, coupon_code, discount_amount)
-         VALUES (?, ?, ?, 'menunggu_pembayaran', ?, ?, ?, ?, ?, ?, ?)`,
+           recipient_name, recipient_phone, delivery_address, delivery_latitude, delivery_longitude, coupon_code, discount_amount)
+         VALUES (?, ?, ?, 'menunggu_pembayaran', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id, req.user.id, totalAmount, orderType, pickupLocation,
-          deliveryAddress, latitude, longitude, coupon?.code || null, discount,
+          recipientName, recipientPhone, deliveryAddress, latitude, longitude, coupon?.code || null, discount,
         ]
       );
       for (const item of orderItems) {
@@ -112,6 +114,8 @@ const createOrder = async (req, res) => {
       coupon_code: coupon?.code || null,
       order_type: orderType,
       pickup_location: pickupLocation,
+      recipient_name: recipientName,
+      recipient_phone: recipientPhone,
       delivery_address: deliveryAddress,
       delivery_latitude: latitude,
       delivery_longitude: longitude,
