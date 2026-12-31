@@ -40,6 +40,9 @@ export default function AppNavigator() {
     longitude: number;
   } | null>(null);
   const [paymentOrderId, setPaymentOrderId] = useState<string | null>(null);
+  const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery');
+  const [couponCode, setCouponCode] = useState('');
+  const [discount, setDiscount] = useState(0);
 
   const total = cart.reduce(
     (sum, line) => sum + Number(line.product.price) * line.quantity,
@@ -261,9 +264,12 @@ export default function AppNavigator() {
           product_id: line.product.id,
           quantity: line.quantity,
         })),
-        delivery_latitude: coords?.latitude ?? null,
-        delivery_longitude: coords?.longitude ?? null,
-        delivery_address: address || null,
+        order_type: orderType,
+        pickup_location: orderType === 'pickup' ? 'Toko JSONut' : null,
+        coupon_code: couponCode.trim() || null,
+        delivery_latitude: orderType === 'delivery' ? coords?.latitude ?? null : null,
+        delivery_longitude: orderType === 'delivery' ? coords?.longitude ?? null : null,
+        delivery_address: orderType === 'delivery' ? address || null : null,
       });
 
       const orderId = response.data?.data?.id;
@@ -299,6 +305,8 @@ export default function AppNavigator() {
 
       setCart([]);
       setPaymentOrderId(null);
+      setCouponCode('');
+      setDiscount(0);
       await loadOrders();
 
       await notify(
@@ -405,6 +413,26 @@ export default function AppNavigator() {
                 total={total}
                 address={address}
                 busy={busy}
+                orderType={orderType}
+                onOrderType={setOrderType}
+                couponCode={couponCode}
+                onCouponCode={setCouponCode}
+                discount={discount}
+                onApplyCoupon={async () => {
+                  if (!couponCode.trim()) { setDiscount(0); return; }
+                  try {
+                    const response = await apiClient.get('/api/coupons');
+                    const coupon = (response.data?.data || []).find((item: any) => String(item.code).toUpperCase() === couponCode.trim().toUpperCase());
+                    if (!coupon) throw new Error('Kupon tidak tersedia.');
+                    if (total < Number(coupon.minimum_order || 0)) throw new Error('Minimum pembelian belum tercapai.');
+                    const amount = coupon.discount_type === 'percentage' ? total * Number(coupon.discount_value) / 100 : Number(coupon.discount_value);
+                    setDiscount(Math.round(Math.min(total, amount)));
+                    Alert.alert('Kupon diterapkan', coupon.title);
+                  } catch (error: any) {
+                    setDiscount(0);
+                    Alert.alert('Kupon', error.response?.data?.message || error.message || 'Kupon tidak dapat digunakan.');
+                  }
+                }}
                 onQty={changeQty}
                 onLocation={getLocation}
                 onCheckout={() => checkout(props.navigation)}
