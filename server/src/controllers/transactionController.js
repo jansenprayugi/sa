@@ -326,6 +326,16 @@ const updateTransaction = async (req, res) => {
   try {
     const { id } = req.params;
 
+    const existing = await transactionModel.findTransactionById(id);
+    if (!existing) return fail(res, 404, 'Pesanan tidak ditemukan');
+
+    if (existing.order_type === 'online') {
+      const keys = Object.keys(req.body || {});
+      if (keys.length !== 1 || keys[0] !== 'status' || req.body.status !== 'selesai') {
+        return fail(res, 409, 'Transaksi online hanya dapat ditandai selesai. Data pesanan dikelola melalui alur pesanan online.');
+      }
+    }
+
     const {
       user_id,
       total_amount,
@@ -488,6 +498,12 @@ const updateTransaction = async (req, res) => {
 
 const deleteTransaction = async (req, res) => {
   try {
+    const existing = await transactionModel.findTransactionById(req.params.id);
+    if (!existing) return fail(res, 404, 'Pesanan tidak ditemukan');
+    if (existing.order_type === 'online') {
+      return fail(res, 409, 'Transaksi online tidak dapat dihapus melalui pengelolaan transaksi umum.');
+    }
+
     const { id } = req.params;
 
     const deleted =
