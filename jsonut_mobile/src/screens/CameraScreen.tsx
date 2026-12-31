@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   secondaryText: { fontSize: 11, fontWeight: '800', color: '#987b8c' },
   cameraPage: { flex: 1, backgroundColor: '#000' },
   camera: { flex: 1 },
-  overlay: { ...StyleSheet.absoluteFillObject, justifyContent: 'space-between', padding: 18 },
+  overlay: { ...StyleSheet.absoluteFill, justifyContent: 'space-between', padding: 18 },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 },
   roundButton: { width: 42, height: 42, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.48)' },
   roundButtonText: { fontSize: 28, color: '#fff', lineHeight: 31 },
