@@ -7,6 +7,7 @@ import * as SecureStore from 'expo-secure-store';
 import apiClient from '../api/client';
 import type { CartLine, Product } from '../types/product';
 import type { Order } from '../types/order';
+import type { Coupon } from '../types/coupon';
 import type { RootStackParamList } from '../types/navigation';
 import CartScreen from '../screens/CartScreen';
 import DetailScreen from '../screens/DetailScreen';
@@ -34,6 +35,8 @@ export default function AppNavigator() {
   const [busy, setBusy] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [selectedCouponCode, setSelectedCouponCode] = useState<string | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [address, setAddress] = useState('');
   const [recipientName, setRecipientName] = useState('');
@@ -94,6 +97,7 @@ export default function AppNavigator() {
     if (token) {
       loadProducts();
       loadOrders();
+      loadCoupons();
     }
   }, [token]);
 
@@ -209,7 +213,7 @@ export default function AppNavigator() {
     }
   }
 
-  async function logout() {
+  async function loadCoupons() {\n    try {\n      const response = await apiClient.get('/api/coupons/my');\n      setCoupons(response.data?.data || []);\n    } catch (error: any) {\n      if (error.response?.status !== 401) Alert.alert('Kupon', error.response?.data?.message || 'Gagal memuat kupon.');\n    }\n  }\n\n  async function logout() {
     try {
       await apiClient.post('/api/users/logout');
     } catch {
@@ -329,7 +333,7 @@ export default function AppNavigator() {
         delivery_longitude: orderType === 'delivery' ? coords?.longitude ?? null : null,
         recipient_name: orderType === 'delivery' ? recipientName.trim() : null,
         recipient_phone: orderType === 'delivery' ? recipientPhone.trim() : null,
-        delivery_address: orderType === 'delivery' ? address.trim() : null,
+        delivery_address: orderType === 'delivery' ? address.trim() : null,\n        coupon_code: selectedCouponCode,
       });
 
       const orderId = response.data?.data?.id;
