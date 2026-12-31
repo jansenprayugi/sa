@@ -425,11 +425,11 @@ export default function AppNavigator() {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: { backgroundColor: '#f8f1e8' },
-        headerTintColor: '#71343b',
-        headerTitleStyle: { fontWeight: '900', color: '#3c2925' },
+        headerStyle: { backgroundColor: '#fff7fb' },
+        headerTintColor: '#c64f8c',
+        headerTitleStyle: { fontWeight: '900', color: '#4c3041' },
         headerShadowVisible: false,
-        contentStyle: { backgroundColor: '#f8f1e8' },
+        contentStyle: { backgroundColor: '#fff7fb' },
       }}
     >
       {!token ? (
@@ -524,6 +524,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8f1e8',
+    backgroundColor: '#fff7fb',
   },
 });
