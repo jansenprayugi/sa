@@ -4,9 +4,8 @@ import * as SecureStore from 'expo-secure-store';
 // Expo Go di HP fisik menggunakan IPv4 komputer, bukan localhost.
 // Contoh: http://192.168.1.10:3000
 // Android Emulator menggunakan http://10.0.2.2:3000.
-export const API_URL = (
-  process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000'
-).replace(/\/$/, '');
+// Ganti IP ini jika alamat IPv4 komputer berubah.
+export const API_URL = 'http://192.168.31.218:3000';
 
 const apiClient = axios.create({
   baseURL: API_URL,
