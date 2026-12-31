@@ -8,7 +8,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer>
-        <StatusBar style="dark" backgroundColor="#f8f1e8" />
+        <StatusBar style="dark" />
         <AppNavigator />
       </NavigationContainer>
     </SafeAreaProvider>
