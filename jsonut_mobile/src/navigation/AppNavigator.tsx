@@ -403,10 +403,10 @@ export default function AppNavigator() {
                   0
                 )}
                 onRefresh={loadProducts}
-                onAdd={add}
                 onLogout={logout}
                 onCart={() => props.navigation.navigate('Cart')}
                 onOrders={() => props.navigation.navigate('Orders')}
+                onUseCoupon={(code) => { setCouponCode(code); props.navigation.navigate('Cart'); }}
               />
             )}
           </Stack.Screen>
