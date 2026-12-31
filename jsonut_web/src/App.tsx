@@ -417,7 +417,7 @@ function AdminLayout() {
 
         {activeTab === 'Kupon' && <CouponManagement />}
 
-        {activeTab === 'Kupon' && <CouponManagement />}
+
       </div>
 
       {/* Modal tambah/edit produk */}
