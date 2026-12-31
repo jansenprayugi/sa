@@ -292,14 +292,34 @@ const reviewCancellation = async (req, res) => {
     return response(res, 400, 'Keputusan pembatalan tidak valid.');
   }
   try {
-    const status = decision === 'setujui' ? 'dibatalkan' : 'dibayar';
-    const result = await dbRun(
-      "UPDATE customer_orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'menunggu_konfirmasi_pembatalan' AND transaction_id IS NULL",
-      [status, req.params.id]
-    );
-    return result.changes
-      ? response(res, 200, decision === 'setujui' ? 'Pembatalan disetujui.' : 'Pembatalan ditolak.', { status })
-      : response(res, 409, 'Permintaan pembatalan tidak ditemukan atau sudah ditinjau.');
+    await new Promise((resolve, reject) => db.run('BEGIN IMMEDIATE', error => error ? reject(error) : resolve()));
+    try {
+      const order = await dbGet(
+        "SELECT * FROM customer_orders WHERE id = ? AND status = 'menunggu_konfirmasi_pembatalan' AND transaction_id IS NULL",
+        [req.params.id]
+      );
+      if (!order) throw new Error('Permintaan pembatalan tidak ditemukan atau sudah ditinjau.');
+      const status = decision === 'setujui' ? 'dibatalkan' : 'dibayar';
+      const result = await dbRun(
+        "UPDATE customer_orders SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'menunggu_konfirmasi_pembatalan' AND transaction_id IS NULL",
+        [status, req.params.id]
+      );
+      if (!result.changes) throw new Error('Permintaan pembatalan sudah berubah.');
+      if (decision === 'setujui' && order.coupon_code) {
+        const coupon = await dbGet('SELECT id FROM coupons WHERE code = ? COLLATE NOCASE', [order.coupon_code]);
+        if (coupon) {
+          const redemption = await dbRun('DELETE FROM coupon_redemptions WHERE coupon_id = ? AND user_id = ? AND order_id = ?', [coupon.id, order.user_id, order.id]);
+          if (redemption.changes) {
+            await dbRun('UPDATE coupons SET used_count = MAX(0, used_count - 1) WHERE id = ?', [coupon.id]);
+          }
+        }
+      }
+      await new Promise((resolve, reject) => db.run('COMMIT', error => error ? reject(error) : resolve()));
+      return response(res, 200, decision === 'setujui' ? 'Pembatalan disetujui dan kupon dikembalikan.' : 'Pembatalan ditolak.', { status });
+    } catch (error) {
+      await new Promise(resolve => db.run('ROLLBACK', () => resolve()));
+      return response(res, 409, error.message || 'Gagal meninjau pembatalan.');
+    }
   } catch (error) {
     console.error('[reviewCancellation]', error);
     return response(res, 500, 'Gagal memproses pembatalan.');
