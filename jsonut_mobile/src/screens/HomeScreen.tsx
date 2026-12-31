@@ -26,6 +26,7 @@ type Props = ScreenProps<'Home'> & {
   onCart: () => void;
   onOrders: () => void;
   onUseCoupon: (code: string) => void;
+  onCamera: () => void;
 };
 
 const tabs: { key: Tab; label: string; icon: string }[] = [
@@ -37,7 +38,7 @@ const tabs: { key: Tab; label: string; icon: string }[] = [
 ];
 
 export default function HomeScreen({
-  navigation, products, coupons, loading, cartCount, onRefresh, onLogout, onCart, onOrders, onUseCoupon,
+  navigation, products, coupons, loading, cartCount, onRefresh, onLogout, onCart, onOrders, onUseCoupon, onCamera,
 }: Props) {
   const [tab, setTab] = useState<Tab>('home');
   const [search, setSearch] = useState('');
@@ -103,6 +104,7 @@ export default function HomeScreen({
           <View style={styles.logoMark}><Text style={styles.logoEmoji}>🍩</Text></View>
           <View><Text style={styles.logo}>JSONUT</Text><Text style={styles.tagline}>A little joy in every bite</Text></View>
         </View>
+        <Pressable onPress={onCamera} style={styles.cartButton}><Text style={styles.cartIcon}>📷</Text></Pressable>
         <Pressable onPress={onCart} style={styles.cartButton}>
           <Text style={styles.cartIcon}>🛍</Text>
           <Text style={styles.cartLabel}>Keranjang{cartCount > 0 ? ` · ${cartCount}` : ''}</Text>
@@ -176,6 +178,7 @@ export default function HomeScreen({
           <Pressable style={styles.accountRow} onPress={onOrders}><Text style={styles.accountIcon}>🧾</Text><Text style={styles.accountRowText}>Riwayat pesanan</Text><Text style={styles.arrow}>›</Text></Pressable>
           <Pressable style={styles.accountRow} onPress={onCart}><Text style={styles.accountIcon}>🛍</Text><Text style={styles.accountRowText}>Keranjang belanja</Text><Text style={styles.arrow}>›</Text></Pressable>
           <Pressable style={styles.accountRow} onPress={() => setTab('promo')}><Text style={styles.accountIcon}>🎟</Text><Text style={styles.accountRowText}>Promo dan kupon</Text><Text style={styles.arrow}>›</Text></Pressable>
+          <Pressable style={styles.accountRow} onPress={onCamera}><Text style={styles.accountIcon}>📷</Text><Text style={styles.accountRowText}>Buka kamera</Text><Text style={styles.arrow}>›</Text></Pressable>
           <Pressable style={styles.logout} onPress={onLogout}><Text style={styles.logoutText}>Keluar dari akun</Text></Pressable>
         </>}
         <View style={styles.footer}><Text style={styles.footerLogo}>JSONUT 🍩</Text><Text style={styles.footerText}>Made fresh. Shared with joy.</Text></View>
