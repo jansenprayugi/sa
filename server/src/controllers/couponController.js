@@ -128,7 +128,9 @@ const validateCoupon = async (userId, code, subtotal) => {
 const redeemCoupon = async (userId, code, orderId, discount) => {
   if (!code) return;
   const coupon = await dbGet('SELECT * FROM coupons WHERE code = ? COLLATE NOCASE', [code]);
-  if (!coupon) throw new Error('Kupon tidak ditemukan.');
+  if (!coupon || !coupon.is_active) throw new Error('Kupon tidak aktif atau tidak ditemukan.');
+  if (coupon.assigned_user_id && Number(coupon.assigned_user_id) !== Number(userId)) throw new Error('Kupon ini bukan milik akunmu.');
+  if (coupon.expires_at && new Date(coupon.expires_at).getTime() <= Date.now()) throw new Error('Masa berlaku kupon sudah habis.');
   const redeemed = await dbGet('SELECT id FROM coupon_redemptions WHERE coupon_id = ? AND user_id = ?', [coupon.id, userId]);
   if (redeemed) throw new Error('Kupon ini sudah pernah digunakan.');
   if (coupon.usage_limit != null && Number(coupon.used_count) >= Number(coupon.usage_limit)) throw new Error('Kuota kupon sudah habis.');
