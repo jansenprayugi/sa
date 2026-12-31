@@ -399,11 +399,9 @@ export default function AppNavigator() {
             )}
           </Stack.Screen>
 
-          <Stack.Screen
-            name="Detail"
-            component={DetailScreen}
-            options={{ title: 'Detail Produk' }}
-          />
+          <Stack.Screen name="Detail" options={{ title: 'Detail Produk' }}>
+            {(props) => <DetailScreen {...props} onAdd={add} />}
+          </Stack.Screen>
 
           <Stack.Screen name="Cart" options={{ title: 'Keranjang' }}>
             {(props) => (
