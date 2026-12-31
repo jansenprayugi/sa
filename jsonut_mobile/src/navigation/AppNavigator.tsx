@@ -33,7 +33,6 @@ export default function AppNavigator() {
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
-  const [coupons, setCoupons] = useState<any[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [address, setAddress] = useState('');
@@ -43,8 +42,6 @@ export default function AppNavigator() {
   } | null>(null);
   const [paymentOrderId, setPaymentOrderId] = useState<string | null>(null);
   const [orderType, setOrderType] = useState<'delivery' | 'pickup'>('delivery');
-  const [couponCode, setCouponCode] = useState('');
-  const [discount, setDiscount] = useState(0);
 
   const total = cart.reduce(
     (sum, line) => sum + Number(line.product.price) * line.quantity,
@@ -53,17 +50,31 @@ export default function AppNavigator() {
 
   useEffect(() => {
     SecureStore.getItemAsync('jsonut_token')
-      .then(setToken)
+      .then(async (storedToken) => {
+        if (!storedToken) return;
+        try {
+          const payload = storedToken.split('.')[1];
+          const normalized = payload.replace(/-/g, '+').replace(/_/g, '/');
+          const claims = JSON.parse(atob(normalized));
+          if (claims.exp && Number(claims.exp) * 1000 <= Date.now()) {
+            await SecureStore.deleteItemAsync('jsonut_token');
+            setToken(null);
+            return;
+          }
+        } catch {
+          await SecureStore.deleteItemAsync('jsonut_token');
+          setToken(null);
+          return;
+        }
+        setToken(storedToken);
+      })
       .finally(() => setChecking(false));
-
-    Notifications.requestPermissionsAsync().catch(() => {});
   }, []);
 
   useEffect(() => {
     if (token) {
       loadProducts();
       loadOrders();
-      loadCoupons();
     }
   }, [token]);
 
@@ -143,15 +154,6 @@ export default function AppNavigator() {
         'Katalog',
         error.response?.data?.message || 'Gagal memuat produk'
       );
-    }
-  }
-
-  async function loadCoupons() {
-    try {
-      const response = await apiClient.get('/api/coupons');
-      setCoupons(response.data?.data || []);
-    } catch {
-      setCoupons([]);
     }
   }
 
@@ -278,7 +280,6 @@ export default function AppNavigator() {
         })),
         order_type: orderType,
         pickup_location: orderType === 'pickup' ? 'Toko JSONut' : null,
-        coupon_code: couponCode.trim() || null,
         delivery_latitude: orderType === 'delivery' ? coords?.latitude ?? null : null,
         delivery_longitude: orderType === 'delivery' ? coords?.longitude ?? null : null,
         delivery_address: orderType === 'delivery' ? address || null : null,
@@ -317,8 +318,6 @@ export default function AppNavigator() {
 
       setCart([]);
       setPaymentOrderId(null);
-      setCouponCode('');
-      setDiscount(0);
       await loadOrders();
 
       await notify(
@@ -397,7 +396,6 @@ export default function AppNavigator() {
               <HomeScreen
                 {...props}
                 products={products}
-                coupons={coupons}
                 loading={busy}
                 cartCount={cart.reduce(
                   (count, line) => count + line.quantity,
@@ -407,8 +405,6 @@ export default function AppNavigator() {
                 onLogout={logout}
                 onCart={() => props.navigation.navigate('Cart')}
                 onOrders={() => props.navigation.navigate('Orders')}
-                onUseCoupon={(code) => { setCouponCode(code); props.navigation.navigate('Cart'); }}
-                onCamera={() => props.navigation.navigate('Camera')}
               />
             )}
           </Stack.Screen>
@@ -431,24 +427,6 @@ export default function AppNavigator() {
                 busy={busy}
                 orderType={orderType}
                 onOrderType={setOrderType}
-                couponCode={couponCode}
-                onCouponCode={setCouponCode}
-                discount={discount}
-                onApplyCoupon={async () => {
-                  if (!couponCode.trim()) { setDiscount(0); return; }
-                  try {
-                    const response = await apiClient.get('/api/coupons');
-                    const coupon = (response.data?.data || []).find((item: any) => String(item.code).toUpperCase() === couponCode.trim().toUpperCase());
-                    if (!coupon) throw new Error('Kupon tidak tersedia.');
-                    if (total < Number(coupon.minimum_order || 0)) throw new Error('Minimum pembelian belum tercapai.');
-                    const amount = coupon.discount_type === 'percentage' ? total * Number(coupon.discount_value) / 100 : Number(coupon.discount_value);
-                    setDiscount(Math.round(Math.min(total, amount)));
-                    Alert.alert('Kupon diterapkan', coupon.title);
-                  } catch (error: any) {
-                    setDiscount(0);
-                    Alert.alert('Kupon', error.response?.data?.message || error.message || 'Kupon tidak dapat digunakan.');
-                  }
-                }}
                 onQty={changeQty}
                 onLocation={getLocation}
                 onCheckout={() => checkout(props.navigation)}
@@ -460,10 +438,11 @@ export default function AppNavigator() {
             {(props) => (
               <PaymentScreen
                 {...props}
-                amount={Math.max(0, total - discount)}
+                amount={total}
                 busy={busy}
                 onConfirm={confirmPayment}
                 onLater={() => props.navigation.navigate('Orders')}
+                onCamera={() => props.navigation.navigate('Camera')}
               />
             )}
           </Stack.Screen>
