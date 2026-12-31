@@ -2,12 +2,17 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ScreenProps } from '../types/navigation';
 import type { CartLine } from '../types/product';
+import type { Coupon } from '../types/coupon';
 import CartItem from '../components/CartItem';
 import { rupiah } from '../utils/currency';
 
 type Props = ScreenProps<'Cart'> & {
   cart: CartLine[];
   total: number;
+  discount: number;
+  coupons: Coupon[];
+  selectedCouponCode: string | null;
+  onSelectCoupon: (code: string | null) => void;
   address: string;
   recipientName: string;
   recipientPhone: string;
@@ -23,7 +28,7 @@ type Props = ScreenProps<'Cart'> & {
 };
 
 export default function CartScreen({
-  cart, total, address, recipientName, recipientPhone, busy, orderType,
+  cart, total, discount, coupons, selectedCouponCode, onSelectCoupon, address, recipientName, recipientPhone, busy, orderType,
   onOrderType, onAddressChange, onRecipientNameChange, onRecipientPhoneChange,
   onQty, onLocation, onCheckout,
 }: Props) {
@@ -79,10 +84,31 @@ export default function CartScreen({
             </View>
           )}
 
+          <Text style={styles.section}>Kupon diskon</Text>
+          {coupons.filter((coupon) => !coupon.is_used).length ? (
+            <View style={styles.couponList}>
+              <Pressable onPress={() => onSelectCoupon(null)} style={[styles.couponOption, !selectedCouponCode && styles.couponSelected]}>
+                <View><Text style={styles.couponTitle}>Tanpa kupon</Text><Text style={styles.couponHint}>Bayar dengan harga normal</Text></View>
+                <Text style={styles.couponCheck}>{!selectedCouponCode ? '✓' : ''}</Text>
+              </Pressable>
+              {coupons.filter((coupon) => !coupon.is_used).map((coupon) => (
+                <Pressable key={coupon.id} onPress={() => onSelectCoupon(coupon.code)} style={[styles.couponOption, selectedCouponCode === coupon.code && styles.couponSelected]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.couponTitle}>{coupon.title}</Text>
+                    <Text style={styles.couponHint}>{coupon.code} · {coupon.discount_type === 'percentage' ? coupon.discount_value + '%' : rupiah(coupon.discount_value)} · Min. {rupiah(coupon.minimum_order)}</Text>
+                  </View>
+                  <Text style={styles.couponCheck}>{selectedCouponCode === coupon.code ? '✓' : ''}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <View style={styles.couponEmpty}><Text style={styles.couponHint}>Belum ada kupon yang tersedia. Cek kembali setelah mendapatkan reward.</Text></View>
+          )}
+
           <Text style={styles.section}>Ringkasan pesanan</Text>
           <View style={styles.summary}>
-            <View style={styles.line}><Text style={styles.summaryLabel}>Subtotal</Text><Text style={styles.summaryValue}>{rupiah(total)}</Text></View>
-            <View style={[styles.line, styles.grand]}><Text style={styles.totalLabel}>Total</Text><Text style={styles.price}>{rupiah(total)}</Text></View>
+            <View style={styles.line}><Text style={styles.summaryLabel}>Subtotal</Text><Text style={styles.summaryValue}>{rupiah(total)}</Text></View>\n            {discount > 0 && <View style={styles.line}><Text style={styles.summaryLabel}>Diskon kupon</Text><Text style={styles.discountValue}>- {rupiah(discount)}</Text></View>}
+            <View style={[styles.line, styles.grand]}><Text style={styles.totalLabel}>Total</Text><Text style={styles.price}>{rupiah(Math.max(0, total - discount))}</Text></View>
           </View>
           <Pressable style={[styles.primary, busy && styles.disabled]} onPress={onCheckout} disabled={busy}>
             <Text style={styles.primaryText}>{busy ? 'Memproses...' : 'Lanjut ke pembayaran'}</Text>
@@ -115,7 +141,7 @@ const styles = StyleSheet.create({
   secondaryText: { fontWeight: '900', fontSize: 11, color: '#da5391' },
   helper: { fontSize: 9, lineHeight: 14, color: '#987b8c', marginTop: 8 },
   pickup: { padding: 14, marginTop: 4, borderRadius: 13, backgroundColor: '#f8e2ed' },
-  summary: { padding: 15, marginTop: 2, borderRadius: 15, backgroundColor: '#fffafd', gap: 13 },
+  couponList: { gap: 8 },\n  couponOption: { padding: 13, borderRadius: 12, borderWidth: 1, borderColor: '#f1d6e4', backgroundColor: '#fffafd', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },\n  couponSelected: { borderColor: '#c64f8c', backgroundColor: '#fce8f1' },\n  couponTitle: { fontSize: 11, fontWeight: '900', color: '#58384b' },\n  couponHint: { fontSize: 9, lineHeight: 14, color: '#987b8c', marginTop: 4 },\n  couponCheck: { color: '#c64f8c', fontSize: 16, fontWeight: '900' },\n  couponEmpty: { padding: 13, borderRadius: 12, backgroundColor: '#fffafd', borderWidth: 1, borderColor: '#f1d6e4' },\n  discountValue: { fontSize: 11, fontWeight: '900', color: '#c64f8c' },\n  summary: { padding: 15, marginTop: 2, borderRadius: 15, backgroundColor: '#fffafd', gap: 13 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   summaryLabel: { fontSize: 11, color: '#987b8c' },
   summaryValue: { fontSize: 11, fontWeight: '800', color: '#58384b' },
