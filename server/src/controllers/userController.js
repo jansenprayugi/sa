@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('../utils/jwt');
 const userModel = require('../models/userModel');
+const { issueWelcomeCoupon } = require('./couponController');
 
 const success = (res, code, message, data = null) => res.status(code).json({ success: true, message, data });
 const fail = (res, code, message, error = null) => res.status(code).json({ success: false, message, error });
@@ -23,6 +24,7 @@ const createUser = async (req,res) => {
   const {full_name,email,password}=req.body||{};
   if(typeof full_name!=='string'||!full_name.trim()||!isValidEmail(email)||typeof password!=='string'||password.length<8) return fail(res,400,'Nama, email valid, dan password minimal 8 karakter wajib diisi.');
   const created=await userModel.createUser({full_name:full_name.trim(),email:email.trim().toLowerCase(),password,role:'pelanggan'});
+  await issueWelcomeCoupon(created.id);
   return success(res,201,'Akun pelanggan berhasil dibuat',created);
  } catch(e){ if(e.message?.includes('UNIQUE constraint failed')) return fail(res,409,'Email sudah terdaftar'); console.error(e); return fail(res,500,'Server Error'); }
 };
