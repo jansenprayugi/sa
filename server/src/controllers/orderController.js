@@ -1,5 +1,4 @@
 const { db, dbGet, dbAll, dbRun } = require('../config/database');
-const { calculateCoupon } = require('./couponController');
 
 const response = (res, status, message, data = null) =>
   res.status(status).json({ success: status < 400, message, data });
@@ -73,8 +72,7 @@ const createOrder = async (req, res) => {
       orderItems.push({ ...product, quantity, subtotal: lineTotal });
     }
 
-    const { coupon, discount } = await calculateCoupon(req.body?.coupon_code, subtotal);
-    const totalAmount = Math.max(0, subtotal - discount);
+    const totalAmount = subtotal;
     const id = 'ORD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
 
     await new Promise((resolve, reject) =>
@@ -84,11 +82,11 @@ const createOrder = async (req, res) => {
       await dbRun(
         `INSERT INTO customer_orders
           (id, user_id, total_amount, status, order_type, pickup_location,
-           recipient_name, recipient_phone, delivery_address, delivery_latitude, delivery_longitude, coupon_code, discount_amount)
-         VALUES (?, ?, ?, 'menunggu_pembayaran', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           recipient_name, recipient_phone, delivery_address, delivery_latitude, delivery_longitude)
+         VALUES (?, ?, ?, 'menunggu_pembayaran', ?, ?, ?, ?, ?, ?, ?)`,
         [
           id, req.user.id, totalAmount, orderType, pickupLocation,
-          recipientName, recipientPhone, deliveryAddress, latitude, longitude, coupon?.code || null, discount,
+          recipientName, recipientPhone, deliveryAddress, latitude, longitude,
         ]
       );
       for (const item of orderItems) {
@@ -111,8 +109,6 @@ const createOrder = async (req, res) => {
       id,
       total_amount: totalAmount,
       subtotal,
-      discount_amount: discount,
-      coupon_code: coupon?.code || null,
       order_type: orderType,
       pickup_location: pickupLocation,
       recipient_name: recipientName,
@@ -184,9 +180,9 @@ const convertOrder = async (req, res) => {
       await new Promise((resolve, reject) =>
         db.run(
           `INSERT INTO transactions
-            (id, user_id, total_amount, payment_method, status, order_type, coupon_code, discount_amount)
-           VALUES (?, ?, ?, 'konfirmasi_internal', 'diproses', 'online', ?, ?)`,
-          [transactionId, order.user_id, order.total_amount, order.coupon_code || null, order.discount_amount || 0],
+            (id, user_id, total_amount, payment_method, status, order_type)
+           VALUES (?, ?, ?, 'konfirmasi_internal', 'diproses', 'online')`,
+          [transactionId, order.user_id, order.total_amount],
           (error) => error ? reject(error) : resolve()
         )
       );
@@ -221,15 +217,6 @@ const convertOrder = async (req, res) => {
           }
         )
       );
-      if (order.coupon_code) {
-        const couponUsage = await dbRun(
-          'UPDATE coupons SET used_count = used_count + 1 WHERE code = ? COLLATE NOCASE AND (usage_limit IS NULL OR used_count < usage_limit)',
-          [order.coupon_code]
-        );
-        if (!couponUsage.changes) {
-          throw new Error('Kupon sudah mencapai batas penggunaan dan pesanan tidak dapat diproses.');
-        }
-      }
       await new Promise((resolve, reject) =>
         db.run('COMMIT', (error) => error ? reject(error) : resolve())
       );
