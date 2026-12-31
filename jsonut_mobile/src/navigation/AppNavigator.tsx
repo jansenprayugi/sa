@@ -389,7 +389,9 @@ export default function AppNavigator() {
 
       setCart([]);
       setPaymentOrderId(null);
+      setSelectedCouponCode(null);
       await loadOrders();
+      await loadCoupons();
 
       await notify(
         'Pembayaran berhasil',
